@@ -4,6 +4,9 @@ Ready to get the Remote Wake/Sleep-on-LAN Server (RWSOLS) installed? OK! You sho
 You'll need to get your remote machine(s) set up to support WOL Magic packets. If you're using a Windows remote machine, and you want to be able to put it to sleep Remotely, too, you've gotta set that up.
 
 * Ensure that the remote computer supports Wake-On-Lan (WOL) functionality. You may need to boot into the BIOS and permit the computer to be woken up via the network interface. This will look different on nearly every BIOS. You also need to configure the network interface from within the OS to not go into power save mode, and to support Wake events from magic packets. LifeHacker has a [good tutorial](http://lifehacker.com/348197/access-your-computer-anytime-and-save-energy-with-wake+on+lan) showing how to enable WOL functionality.
+* If the remote computer is Windows 8 or 10, you might need to change some settings to make it reply to ping requests (or else you won't know when it has woken up, and the webapp won't be able to ascertain its state). Follow [these instructions](http://www.howtogeek.com/77132/how-to-enable-ping-echo-replies-in-windows-8/) to make it reply.
+* If you want to be able to put your computer to sleep remotely, in addition to being able to wake it up, you need to install and run the Sleep-on-LAN application server. Download the Sleep on LAN software ([original download link](http://www.ireksoftware.com/SleepOnLan/)) ([v1.1 alt download link](http://www.jeremyblum.com/wp-content/uploads/2013/07/SleepOnLan.zip)) and run it on your windows computer.  Set it to launch at boot so that it will always be ready to go.
+* If the Remote computer is Windows 10, its Sleep settings may prevent it from supporting Wake-On-LAN. You can fix this by disabling "Fast Boot". You can find instructions how to disable Fast Boot, [here](http://www.tenforums.com/tutorials/4189-fast-startup-turn-off-windows-10-a.html).
 
 # Setting up the Network and Router
 If you want to wake/sleep your machines from outside you're network, you'll need to setup static DHCP leases, setup port forwarding, and configure a dynamic DNS service.
@@ -74,4 +77,3 @@ Now, the Apache 2 server is setup and secured. It's serving up your site. But, b
 `nano /var/www/html/config.php`  
 
 You'll need to enter a value for `$APPROVED_HASH` and optionally **turn on SSL enforcing (do this if you followed the above steps to enable encryption by setting `$USE_HTTPS` to `true`)**. To generate an approved hash, think of the password you want to use, and use the website linked from the config file to generate the one-way hash. Then paste that in to the config file. Don't forget to also set the other parameters in the config file, including the IP and MAC address of the computer you want to control.
-
