@@ -1,1 +1,2 @@
 ![Home Page](http://i0.wp.com/www.jeremyblum.com/wp-content/uploads/2013/07/WOL.jpg)
+This is a simple webapp that runs on your Raspberry Pi to turn it into a remotely accessible Wake/Sleep-On-LAN Server. This is very useful when you have high-powered machine that you don't want to keep on all the time, but that you want to keep remotely accessible for Remote Desktop, SSH, FTP, etc. Follow the installation steps to get it setup!
