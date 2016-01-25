@@ -5,4 +5,4 @@
 [[images/home_phone_500.png]]
 3. Next, you’ll enter a passphrase that you’ve pre-chosen. If the wrong phrase is entered, a “denial” note will pop up, and you’ll be able to try again. If you enter the right phrase, the Raspberry Pi can send a “Wake Up” or "Sleep" command to the remote machine. It will then ping that computer and display the results in real-time, so that you know when the computer has finished booting or when it has finished going to sleep. Here, you can see what that screen looks like when I put "Phoenix Desktop" to sleep remotely:
 [[images/success_phone_500.png]]
-4. Once you’ve received confirmation that the computer is awake, you can access it as you normally would, depending on what you’re doing (via SSH, FTP, or Windows Remote Desktop, for example). You can put the machine back to sleep in the same fashion.
+4. You'll receive a confirmation message when the computer has finished waking up or going to sleep. If you just woke it up, you can now perform normal remote access tasks, like SSH, FTP, or Windows Remote Desktop.
