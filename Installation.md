@@ -77,3 +77,5 @@ Now, the Apache 2 server is setup and secured. It's serving up your site. But, b
 `nano /var/www/html/config.php`  
 
 You'll need to enter a value for `$APPROVED_HASH` and optionally **turn on SSL enforcing (do this if you followed the above steps to enable encryption by setting `$USE_HTTPS` to `true`)**. To generate an approved hash, think of the password you want to use, and use the website linked from the config file to generate the one-way hash. Then paste that in to the config file. Don't forget to also set the other parameters in the config file, including the IP and MAC address of the computer you want to control.
+
+You can now access your web site at the dynamic DNS URL that you specified! Enjoy Waking and Sleeping remotely.
