@@ -1,0 +1,1 @@
+Subpages have the install steps.
