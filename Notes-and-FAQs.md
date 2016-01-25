@@ -4,3 +4,6 @@ Thanks to GitHub user [felixrr](https://github.com/felixrr) for doing a security
 # FAQ
 Q: I see a scary red page when I navigate to my HTTPS site. Why!?  
 A: You're using a self-signed SSL cert. It's okay to ignore this message and proceed to the site.
+  
+Q: What's the deal with the hash?  
+A: A hash is a one way operation that ensures your passphrase is not stored in cleartext on your raspberry pi. In the event that somebody malicious accesses your Pi and gets the hash, they won't be able to back-calculate your passphrase, since hashes are a one-way operation.
