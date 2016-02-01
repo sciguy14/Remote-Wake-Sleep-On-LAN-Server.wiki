@@ -76,6 +76,7 @@ If you chose to not enable encryption, resume following the instructions here.
 Now, the Apache 2 server is setup and secured. It's serving up your site. But, before it works, you need to adjust the configuration values to match your network setup. Open the config file and adjust the values to match your network setup:  
 `nano /var/www/html/config.php`  
 
-You'll need to enter a value for `$APPROVED_HASH` and optionally **turn on SSL enforcing (do this if you followed the above steps to enable encryption by setting `$USE_HTTPS` to `true`)**. To generate an approved hash, think of the password you want to use, and use the website linked from the config file to generate the one-way hash. Then paste that in to the config file. Don't forget to also set the other parameters in the config file, including the IP and MAC address of the computer you want to control.
+You'll need to enter a value for `$APPROVED_HASH` and optionally **turn on SSL enforcing (do this if you followed the above steps to enable encryption by setting `$USE_HTTPS` to `true`)**. To generate an approved hash, think of the password you want to use, and use the website linked from the config file to generate the one-way hash. Then paste that in to the config file. Don't forget to also set the other parameters in the config file, including the IP and MAC address of the computer you want to control. A completed config file will look like this. Note where you need to put quotes, etc. In this example, the password is *banana*. If you enter *banana* into the hash generation site, you'll see that the output matches what is shown in this config file.
+[[images/config.PNG]]
 
 You can now access your web site at the dynamic DNS URL that you specified! Enjoy Waking and Sleeping remotely.
