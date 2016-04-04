@@ -20,15 +20,15 @@ If you want to wake/sleep your machines from outside you're network, you'll need
 * Next, you’ll want to sign up for a dynamic DNS updating service that your router supports. Different routers support different services. In the screenshot below, I'm using DynDNS. Unfortunately, DynDNS no longer offers its free services, but NoIP.com does, and is supported by many routers. Sign up for a free account, and get a URL that looks something like this: yoursite.no-ip.org. NoIP even supports port 80 redirects, so you can configure your account to not require appending the non-standard port number to the end as described in the last step. Once you’ve got your dynamic DNS account, find the Dynamic DNS (DDNS) updating screen in your router’s administration panel, and enter your account info. Now, you’ll always be able to access your home network, without knowing the IP addresses, and the router will handle automatically updating where the URL directs when your dynamic IP changes!  
 [[images/DDNS.png]]
 
-You're done setting up the network. Time to move on to setting up your actual Raspberry Pi Server!
+You're done setting up the network. Time to move on to setting up your actual Raspberry Pi/Cubieboard Server!
 
-# Setting up the Raspberry Pi
-Now that your router is all set to handle everything, it’s time to get the Raspberry Pi setup. Please note, as of January 24th, 2016, RWSOLS is tested and confirmed to work on [Raspian Jessie Lite](https://www.raspberrypi.org/downloads/raspbian/) running Apache 2.4.10. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspbian Jessie Lite.
+# Setting up the Raspberry Pi/Cubieboard
+Now that your router is all set to handle everything, it’s time to get the Raspberry Pi/cubieboard setup. Please note, as of April 4th, 2016, RWSOLS is tested and confirmed to work on [Raspian Jessie Lite](https://www.raspberrypi.org/downloads/raspbian/) and [Cubian](https://github.com/cubieplayer/Cubian) running Apache 2.4.10. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspbian Jessie Lite.
 
 * Setup your Raspberry Pi with Raspbian if you haven’t already, and get it connected to your network. Adafruit has a great [set of tutorials](https://learn.adafruit.com/adafruit-raspberry-pi-lesson-1-preparing-and-sd-card-for-your-raspberry-pi/overview) that can help you do the initial setup for your Raspberry Pi. Remember, install Raspbian Jessie - that's what RWSOLS is tested on.
 * Access your Raspberry Pi over SSH and log in with the username (pi) and the password that you configured...
 
-## Prepping the Pi
+## Prepping the Pi/Cubieboard
 * First, install the packages we'll need:  
 `sudo apt-get install wakeonlan apache2 php5 git php5-curl libapache2-mod-php5`
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
