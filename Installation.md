@@ -25,11 +25,13 @@ You're done setting up the network. Time to move on to setting up your actual Ra
 # Setting up the Raspberry Pi/Cubieboard
 Now that your router is all set to handle everything, it’s time to get the Raspberry Pi/cubieboard setup. Please note, as of April 4th, 2016, RWSOLS is tested and confirmed to work on [Raspian Jessie Lite](https://www.raspberrypi.org/downloads/raspbian/) and [Cubian](https://github.com/cubieplayer/Cubian) running Apache 2.4.10. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspbian Jessie Lite.
 
-* Setup your Raspberry Pi with Raspbian if you haven’t already, and get it connected to your network. Adafruit has a great [set of tutorials](https://learn.adafruit.com/adafruit-raspberry-pi-lesson-1-preparing-and-sd-card-for-your-raspberry-pi/overview) that can help you do the initial setup for your Raspberry Pi. Remember, install Raspbian Jessie - that's what RWSOLS is tested on.
+* Setup your Raspberry Pi with Raspbian if you haven’t already, and get it connected to your network. Adafruit has a great [set of tutorials](https://learn.adafruit.com/adafruit-raspberry-pi-lesson-1-preparing-and-sd-card-for-your-raspberry-pi/overview) that can help you do the initial setup for your Raspberry Pi. Remember, install Raspbian Jessie - that's what RWSOLS is tested on. Don't forget we need to install git and apache onto Jessie, which doesn't carry them default.
 * Access your Raspberry Pi over SSH and log in with the username (pi) and the password that you configured...
 
 ## Prepping the Pi/Cubieboard
-* First, install the packages we'll need:  
+* First, install the packages we'll need:
+`sudo apt-get install git`
+`sudo apt-get install apache2 -y`
 `sudo apt-get install wakeonlan apache2 php5 git php5-curl libapache2-mod-php5`
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
 `` sudo chmod u+s `which ping` ``
