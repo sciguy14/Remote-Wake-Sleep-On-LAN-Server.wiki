@@ -29,10 +29,10 @@ Now that your router is all set to handle everything, it’s time to get the Ras
 * Access your Raspberry Pi over SSH and log in with the username (pi) and the password that you configured...
 
 ## Prepping the Pi/Cubieboard
-* First, install the packages we'll need:
-`sudo apt-get install git`
-`sudo apt-get install apache2 -y`
-`sudo apt-get install wakeonlan apache2 php5 git php5-curl libapache2-mod-php5`
+* First, install the packages we'll need:  
+`sudo apt-get install git`  
+`sudo apt-get install apache2 -y`  
+`sudo apt-get install wakeonlan apache2 php5 git php5-curl libapache2-mod-php5`  
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
 `` sudo chmod u+s `which ping` ``
 * Now, clone this repository:  
