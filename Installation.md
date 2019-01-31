@@ -32,8 +32,8 @@ Now that your router is all set to handle everything, it’s time to get the Ras
 * First, install the packages we'll need:  
 `sudo apt-get install git`  
 `sudo apt-get install apache2 -y`  
-`sudo apt-get install php5 libapache2-mod-php5 -y`  
-`sudo apt-get install wakeonlan apache2 php5 git php5-curl libapache2-mod-php5`  
+`sudo apt-get install php libapache2-mod-php -y`  
+`sudo apt-get install wakeonlan apache2 php git php5-curl libapache2-mod-php`  
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
 `` sudo chmod u+s `which ping` ``
 * Now, clone this repository:  
@@ -62,8 +62,8 @@ If you chose to not enable encryption, resume following the instructions here.
 * Move the site config file over to the Apache available sites config folder:  
 `sudo mv -f Remote-Wake-Sleep-On-LAN-Server/000-default.conf /etc/apache2/sites-available/000-default.conf`
 * Make some config adjustments to improve security:  
-`sudo sed -i.bak "s/expose_php = On/expose_php = Off/g" /etc/php5/apache2/php.ini`  
-`sudo sed -i.bak "s/E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED/error_reporting = E_ERROR/g" /etc/php5/apache2/php.ini`  
+`sudo sed -i.bak "s/expose_php = On/expose_php = Off/g" /etc/php/7.0/apache2/php.ini`  
+`sudo sed -i.bak "s/E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED/error_reporting = E_ERROR/g" /etc/php/7.0/apache2/php.ini`  
 `sudo sed -i.bak "s/ServerSignature On/ServerSignature Off/g" /etc/apache2/conf-available/security.conf`  
 `sudo sed -i.bak "s/ServerTokens OS/ServerTokens Prod/g" /etc/apache2/conf-available/security.conf`  
 * Restart the Apache 2 Service:  
