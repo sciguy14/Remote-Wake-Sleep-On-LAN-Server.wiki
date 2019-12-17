@@ -33,7 +33,7 @@ Now that your router is all set to handle everything, it’s time to get the Ras
 `sudo apt-get install git`  
 `sudo apt-get install apache2 -y`  
 `sudo apt-get install php libapache2-mod-php -y`  
-`sudo apt-get install wakeonlan apache2 php git php5-curl libapache2-mod-php`  
+`sudo apt-get install wakeonlan apache2 php git php7.0-curl libapache2-mod-php`  
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
 `` sudo chmod u+s `which ping` ``
 * Now, clone this repository:  
