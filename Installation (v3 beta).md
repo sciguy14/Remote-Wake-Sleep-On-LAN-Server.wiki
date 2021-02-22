@@ -42,18 +42,19 @@ Sign up for a dynamic DNS updating service that your router supports. Different 
 You're done setting up the network. Time to move on to setting up your actual Raspberry Pi Server!
 
 # Setting up the Raspberry Pi
-Now that your router is all set to handle everything, it’s time to get the Raspberry Pi setup. Please note, as of February, 2021, RWSOLS is tested and confirmed to work on [Raspian Buster Lite](https://www.raspberrypi.org/downloads/raspbian/) running Apache 2.4.38 and php7.3. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspbian Buster Lite.
+Now that your router is all set to handle everything, it’s time to get the Raspberry Pi setup. Please note, as of February, 2021, RWSOLS is tested and confirmed to work on the January 11th, 2021 release of [Raspberry Pi OS Lite](https://www.raspberrypi.org/software/operating-systems/) running Apache 2.4.38 and php7.3. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspberry Pi OS Buster Lite.
   
 If you need to use older software for some reason, [Version 2.x](https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/releases) of RWSOLS was tested on Raspbian Jessie and used PHP5/7.0/7.3.
   
-* Setup your Raspberry Pi with Raspbian if you haven’t already, and get it connected to your network. I highly recommend using [the official Raspberry Pi Imager application to install the LITE version of the Raspbian OS](https://www.raspberrypi.org/documentation/installation/installing-images/).
+* Setup your Raspberry Pi with Raspberry Pi OS Lite if you haven’t already, and get it connected to your network. I highly recommend using [the official Raspberry Pi Imager application to install the LITE version of the Raspberry Pi OS](https://www.raspberrypi.org/documentation/installation/installing-images/).
 * Since you will presumably be running this Pi headless, I suggest using the boot partition special files [to enable SSH](https://www.raspberrypi.org/documentation/remote-access/ssh/), and optionally to [configure your Wi-Fi interface](https://www.raspberrypi.org/documentation/configuration/wireless/headless.md) if this Pi will be be using Wi-Fi instead of Ethernet.
 * Access your Raspberry Pi over SSH and log in with the username (pi) and the default password. Then, obviously, change the password!
 
 ## Installing RWSOLS with the Automatic Setup Script
-* Make sure you are in your home directy (`cd $HOME`)
 * Update your Pi, and install Git: `sudo apt update && sudo apt upgrade -y && sudo apt install git -y`
-* Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server.git`
+* Reboot you Pi! This ensures that any new kernels that were installed during the upgrade process are applied: `sudo reboot`
+* SSH back into the pi after it reboots, and ensure you are in the home directory: `cd $HOME`
+* Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server`
 * Since these are still beta instructions, switch to the beta branch: `git checkout v3_beta`
 * Run the setup script, which will perform the necessary package installation, configure permissions, and make adjustments to improve security. As with all scripts from the internet, I suggest you read it and understand it before blindly executing it!
 `python3 setup.py`
