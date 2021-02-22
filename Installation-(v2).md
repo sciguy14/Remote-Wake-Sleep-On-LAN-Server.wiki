@@ -38,8 +38,9 @@ Now that your router is all set to handle everything, it’s time to get the Ras
 `sudo apt-get install wakeonlan apache2 php git php7.3-curl libapache2-mod-php`  
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
 `` sudo chmod u+s `which ping` ``
-* Now, clone this repository:  
-`git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git`
+* Now, clone this repository and ensure you are on the master branch:  
+`git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server && git checkout master`
+
 * Apache 2 (as of version 2.4) keeps web files at /var/www/html. Let's take ownership of that directory:  
 `sudo chown pi: /var/www/html`
 
