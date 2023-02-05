@@ -42,7 +42,7 @@ Sign up for a dynamic DNS updating service that your router supports. Different 
 You're done setting up the network. Time to move on to setting up your actual Raspberry Pi Server!
 
 # Setting up the Raspberry Pi
-Now that your router is all set to handle everything, it’s time to get the Raspberry Pi setup. Please note, as of February, 2021, RWSOLS is tested and confirmed to work on the January 11th, 2021 release of [Raspberry Pi OS Lite](https://www.raspberrypi.org/software/operating-systems/) running Apache 2.4.38 and php7.3. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspberry Pi OS Buster Lite.
+Now that your router is all set to handle everything, it’s time to get the Raspberry Pi setup. Please note, as of February, 2023, RWSOLS is tested and confirmed to work on "Bullseye" release of [Raspberry Pi OS Lite](https://www.raspberrypi.com/software/operating-systems/), with Apache 2.4.54 and PHP 7.4. It likely will not work correctly on pre 2.4.x versions of Apache, as Apache made several non-backwards-compatible changes to config file formats. I suggest you start with a fresh Pi (any model should work) running Raspberry Pi OS Bullseye Lite.
   
 If you need to use older software for some reason, [Version 2.x](https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/releases) of RWSOLS was tested on Raspbian Jessie and used PHP5/7.0/7.3.
   
@@ -55,7 +55,6 @@ If you need to use older software for some reason, [Version 2.x](https://github.
 * Reboot you Pi! This ensures that any new kernels that were installed during the upgrade process are applied: `sudo reboot`
 * SSH back into the pi after it reboots, and ensure you are in the home directory: `cd $HOME`
 * Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server`
-* Since these are still beta instructions, switch to the beta branch: `git checkout v3_beta`
 * Run the setup script, which will perform the necessary package installation, configure permissions, and make adjustments to improve security. As with all scripts from the internet, I suggest you read it and understand it before blindly executing it!
 `python3 setup.py`
 * Follow the instructions in that script until it tells you it is Done. The script will automatically handle setting up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80.
