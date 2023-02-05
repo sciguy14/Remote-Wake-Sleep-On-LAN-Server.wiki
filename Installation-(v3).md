@@ -1,4 +1,4 @@
-_These are the instructions for installing V3 Beta of RWSOLS. If you want to use the stable version, follow the V2 Installation Instructions instead_
+_These are the instructions for installing V3 of RWSOLS._
 
 Ready to get the Remote Wake/Sleep-on-LAN Server (RWSOLS) installed? OK! You should read the [[terminology|Terminology]] page first, so you know what we're talking about. Done? Cool.
 
