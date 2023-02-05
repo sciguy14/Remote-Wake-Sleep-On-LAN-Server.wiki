@@ -1,4 +1,4 @@
-_These are the instructions for installing V2 of RWSOLS (currently the stable version on the master branch). If you want to try the new version, follow the V3 Beta Installation Instructions instead_
+_These are the instructions for installing V2 of RWSOLS (now out of date and replaced by v3)._
   
 Ready to get the Remote Wake/Sleep-on-LAN Server (RWSOLS) installed? OK! You should read the [[terminology|Terminology]] page first, so you know what we're talking about. Done? Cool.
 
