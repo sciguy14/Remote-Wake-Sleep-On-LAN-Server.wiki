@@ -53,12 +53,12 @@ If you need to use older software for some reason, [Version 2.x](https://github.
 
 ## Installing RWSOLS with the Automatic Setup Script
 * Update your Pi, and install Git: `sudo apt update && sudo apt upgrade -y && sudo apt install git -y`
-* Reboot you Pi! This ensures that any new kernels that were installed during the upgrade process are applied: `sudo reboot`
+* Reboot your Pi! This ensures that any new kernels that were installed during the upgrade process are applied: `sudo reboot`
 * SSH back into the pi after it reboots, and ensure you are in the home directory: `cd $HOME`
 * Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server`
 * Run the setup script, which will perform the necessary package installation, configure permissions, and make adjustments to improve security. As with all scripts from the internet, I suggest you read it and understand it before blindly executing it!
 `python3 setup.py`
-* Follow the instructions in that script until it tells you it is Done. The script will automatically handle setting up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80.
+* Follow the instructions in that script until it tells you it is done. The script will automatically handle setting up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80.
 * If your Pi is not reachable on port 80, the script will give you additional options for installing a self-signed cert, or not enabling encryption.
 * At the end of the setup process, you will provide a password that will be used to authenticate you, and you'll be dropped into a text editor for the config file where you can enter the IP/MAC/Name info for the computers you wish to wake/sleep.
   
