@@ -50,6 +50,7 @@ If you need to use older software for some reason, [Version 2.x](https://github.
 * Setup your Raspberry Pi with Raspberry Pi OS Lite if you haven’t already, and get it connected to your network. I highly recommend using [the official Raspberry Pi Imager application to install the LITE version of the Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-imager). When you run the imaging tool, do choose to apply OS customizations. Set your desired username and password, and configure Wi-Fi credentials if you will be using it over Wi-Fi. Since you are likely going to be using it headless, enable the SSH server. Write the image to your SD card.
 
 ## Installing RWSOLS with the Automatic Setup Script
+* SSH into your pi using the credentials you configured during boot media creation, as its reserved DHCP local IP address.
 * Update your Pi, and install Git: `sudo apt update && sudo apt upgrade -y && sudo apt install git -y`
 * Reboot your Pi! This ensures that any new kernels that were installed during the upgrade process are applied: `sudo reboot`
 * SSH back into the pi after it reboots, and ensure you are in the home directory: `cd $HOME`
