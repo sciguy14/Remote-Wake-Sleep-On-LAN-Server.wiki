@@ -47,9 +47,7 @@ Now that your router is all set to handle everything, it’s time to get the Ras
   
 If you need to use older software for some reason, [Version 2.x](https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/releases) of RWSOLS was tested on Raspbian Jessie and used PHP5/7.0/7.3.
   
-* Setup your Raspberry Pi with Raspberry Pi OS Lite if you haven’t already, and get it connected to your network. I highly recommend using [the official Raspberry Pi Imager application to install the LITE version of the Raspberry Pi OS](https://www.raspberrypi.org/documentation/installation/installing-images/).
-* Since you will presumably be running this Pi headless, I suggest using the boot partition special files [to enable SSH](https://www.raspberrypi.org/documentation/remote-access/ssh/), and optionally to [configure your Wi-Fi interface](https://www.raspberrypi.org/documentation/configuration/wireless/headless.md) if this Pi will be be using Wi-Fi instead of Ethernet.
-* Access your Raspberry Pi over SSH and log in with the username (pi) and the default password. Then, obviously, change the password!
+* Setup your Raspberry Pi with Raspberry Pi OS Lite if you haven’t already, and get it connected to your network. I highly recommend using [the official Raspberry Pi Imager application to install the LITE version of the Raspberry Pi OS](https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-imager). When you run the imaging tool, do choose to apply OS customizations. Set your desired username and password, and configure Wi-Fi credentials if you will be using it over Wi-Fi. Since you are likely going to be using it headless, enable the SSH server. Write the image to your SD card.
 
 ## Installing RWSOLS with the Automatic Setup Script
 * Update your Pi, and install Git: `sudo apt update && sudo apt upgrade -y && sudo apt install git -y`
