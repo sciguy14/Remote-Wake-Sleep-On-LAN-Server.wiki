@@ -35,7 +35,7 @@ Now that your router is all set to handle everything, it’s time to get the Ras
 `sudo apt-get install git`  
 `sudo apt-get install apache2 -y`  
 `sudo apt-get install php libapache2-mod-php -y`  
-`sudo apt-get install wakeonlan apache2 php git php7.3-curl libapache2-mod-php`  
+`sudo apt-get install wakeonlan apache2 php git php8.4-curl libapache2-mod-php`  
 * The PHP server uses the built-in ping command to check if the remote machine is awake or not. Give all users on the pi permission to ping by executing this command:  
 `` sudo chmod u+s `which ping` ``
 * Now, clone this repository and ensure you are on the master branch:  
@@ -62,18 +62,21 @@ If you chose to not enable encryption, resume following the instructions here.
 * Enable the headers mod and restart apache:  
 `sudo a2enmod headers`  
 `sudo service apache2 restart`
-* Move the site config file over to the Apache available sites config folder:  
-`sudo mv -f Remote-Wake-Sleep-On-LAN-Server/000-default.conf /etc/apache2/sites-available/000-default.conf`
+* Move the site config file over to the Apache available sites config folder: 
+In case you use http: 
+`sudo mv -f Remote-Wake-Sleep-On-LAN-Server/apache2_configs/000-default_http.conf /etc/apache2/sites-available/000-default.conf`
+In case you use http: 
+`sudo mv -f Remote-Wake-Sleep-On-LAN-Server/apache2_configs/000-default_self-https.conf /etc/apache2/sites-available/000-default.conf`
 * Make some config adjustments to improve security:  
-`sudo sed -i.bak "s/expose_php = On/expose_php = Off/g" /etc/php/7.3/apache2/php.ini`  
-`sudo sed -i.bak "s/E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED/error_reporting = E_ERROR/g" /etc/php/7.3/apache2/php.ini`  
+`sudo sed -i.bak "s/expose_php = On/expose_php = Off/g" /etc/php/8.4/apache2/php.ini`  
+`sudo sed -i.bak "s/E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED/error_reporting = E_ERROR/g" /etc/php/8.4/apache2/php.ini`  
 `sudo sed -i.bak "s/ServerSignature On/ServerSignature Off/g" /etc/apache2/conf-available/security.conf`  
 `sudo sed -i.bak "s/ServerTokens OS/ServerTokens Prod/g" /etc/apache2/conf-available/security.conf`  
 * Restart the Apache 2 Service:  
 `sudo service apache2 restart`
 * Move the Website files over to the serving directory:  
-`mv Remote-Wake-Sleep-On-LAN-Server/* /var/www/html`  
-`mv Remote-Wake-Sleep-On-LAN-Server/.htaccess /var/www/html`  
+`mv Remote-Wake-Sleep-On-LAN-Server/www/html/* /var/www/html`  
+`mv Remote-Wake-Sleep-On-LAN-Server/www/html/.htaccess /var/www/html`  
 `rm -rf Remote-Wake-Sleep-On-LAN-Server/`  
 `rm -f /var/www/html/index.html`  
 `mv /var/www/html/config_sample.php /var/www/html/config.php`  
