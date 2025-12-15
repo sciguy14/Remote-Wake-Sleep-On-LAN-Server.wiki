@@ -63,10 +63,13 @@ If you chose to not enable encryption, resume following the instructions here.
 `sudo a2enmod headers`  
 `sudo service apache2 restart`
 * Move the site config file over to the Apache available sites config folder: 
+
 In case you use http: 
 `sudo mv -f Remote-Wake-Sleep-On-LAN-Server/apache2_configs/000-default_http.conf /etc/apache2/sites-available/000-default.conf`
-In case you use http: 
+
+In case you use https: 
 `sudo mv -f Remote-Wake-Sleep-On-LAN-Server/apache2_configs/000-default_self-https.conf /etc/apache2/sites-available/000-default.conf`
+
 * Make some config adjustments to improve security:  
 `sudo sed -i.bak "s/expose_php = On/expose_php = Off/g" /etc/php/8.4/apache2/php.ini`  
 `sudo sed -i.bak "s/E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED/error_reporting = E_ERROR/g" /etc/php/8.4/apache2/php.ini`  
