@@ -5,6 +5,18 @@ A: You're using a self-signed SSL cert. It's okay to ignore this message and pro
 Q: What's the deal with the hash?  
 A: A hash is a one way operation that ensures your passphrase is not stored in cleartext on your raspberry pi. In the event that somebody malicious accesses your Pi and gets the hash, they won't be able to back-calculate your passphrase, since hashes are a one-way operation.
 
+Q: I added the `$COMPUTER_RELAY_GPIO` config but I'm not seeing the relay controls. Why?  
+A: Ensure that the `www-data` user has GPIO access by adding it to the `gpio` group: `sudo usermod -aG gpio www-data` and then rebooting. Also verify you're running Raspberry Pi OS Bookworm or later, which includes the `pinctrl` utility.
+
+Q: What happens to the relay-controlled computer if my Pi reboots or loses power?  
+A: The GPIO pins return to their default input/low state on reboot. Since the computer is plugged into the "Normally On" outlet of the relay, it will regain power when the relay de-energizes. This is a deliberate fail-safe — the controlled computer will not be left permanently without power.
+
+Q: I don't have `$COMPUTER_RELAY_GPIO` in my config file. Do I need to add it?  
+A: No. RWSOLS gracefully handles configs without this setting — it assumes no relay control for any computer. You only need to add it if you want to use GPIO relay hard power control.
+
+Q: Can I use a relay other than the Digital Loggers IOT Relay?  
+A: Yes, any relay module that can be controlled by a 3.3V GPIO signal and has a "Normally On" outlet (or "Normally Closed" contacts) will work. The key requirement is that a HIGH GPIO signal should energize the relay (cutting power to the controlled outlet).
+
 # Notes
 ## Self-Signed Certificates vs. "Let's Encrypt" Signed Certificates
 In 2015, GitHub user [felixrr](https://github.com/felixrr) performed a security review of RWSOLS and pulled in self-signed SSL support.

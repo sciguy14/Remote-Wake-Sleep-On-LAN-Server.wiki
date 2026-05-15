@@ -10,6 +10,41 @@ You'll need to get your remote machine(s) set up to support WOL Magic packets. I
 * If you want to be able to put your computer to sleep remotely, in addition to being able to wake it up, you need to install and run the Sleep-on-LAN application server. Download the Sleep on LAN software ([original download link](http://www.ireksoftware.com/SleepOnLan/)) ([v1.1 alt download link](http://www.jeremyblum.com/wp-content/uploads/2013/07/SleepOnLan.zip)) and run it on your windows computer.  Set it to launch at boot so that it will always be ready to go.
 * If the Remote computer is Windows 10/11, its Sleep settings may prevent it from supporting Wake-On-LAN. You can fix this by disabling "Fast Boot". You can find instructions how to disable Fast Boot, [here](http://www.tenforums.com/tutorials/4189-fast-startup-turn-off-windows-10-a.html).
 
+# Setting up Hard Power Control with a GPIO Relay (Optional)
+If you want to be able to perform hard power cycles on a remote machine (fully cutting and restoring AC power), you can connect a GPIO-controlled relay to your Raspberry Pi. This is useful for machines that may become completely unresponsive and need a full power cycle to recover.
+
+## Hardware Required
+* A [Digital Loggers IOT Relay](https://www.digital-loggers.com/iot2.html) (or equivalent GPIO-controlled relay with a "Normally On" outlet)
+* A jumper wire connecting a Raspberry Pi GPIO pin to the relay's control input
+* The remote computer's power cable plugged into the relay's **"Normally On"** outlet
+
+## How It Works
+* When the GPIO pin is LOW (default state), the relay is de-energized and the "Normally On" outlet has power — the computer operates normally.
+* When the GPIO pin is driven HIGH by RWSOLS, the relay energizes and the "Normally On" outlet loses power — the computer is hard powered off.
+* If the Pi reboots or loses power, the GPIO returns to its default state (input/low), the relay de-energizes, and the "Normally On" outlet regains power. This fail-safe behavior ensures the controlled computer is not left permanently without power.
+
+## Configuration
+In your `config.php`, add the `$COMPUTER_RELAY_GPIO` array alongside your other computer arrays. Set each entry to the BCM GPIO pin number controlling that computer's relay, or `NULL` if that computer does not have relay control:
+```php
+// GPIO pin for hard power relay control (NULL if not connected)
+$COMPUTER_RELAY_GPIO = array(17, NULL);
+```
+In the example above, the first computer is controlled by GPIO 17, and the second computer has no relay control.
+
+## Permissions
+The `www-data` user (which runs the Apache web server) needs permission to control GPIO via `pinctrl`. The setup script handles this automatically by:
+1. Adding `www-data` to the `gpio` group
+2. Creating a sudoers rule (`/etc/sudoers.d/rwsols-gpio`) allowing `www-data` to run `pinctrl` without a password
+
+If you need to set this up manually:
+```bash
+echo 'www-data ALL=(root) NOPASSWD: /usr/bin/pinctrl' | sudo tee /etc/sudoers.d/rwsols-gpio
+sudo chmod 440 /etc/sudoers.d/rwsols-gpio
+sudo usermod -aG gpio www-data
+sudo reboot
+```
+RWSOLS uses the `pinctrl` command (included with Raspberry Pi OS Bookworm) to read and set GPIO state.
+
 # Setting up the Network and Router
 If you want to wake/sleep your machines from outside your network, you'll need to setup static DHCP leases, port forwarding, NAT Loopback, and a dynamic DNS service.
 
