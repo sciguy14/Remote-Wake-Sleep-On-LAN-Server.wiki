@@ -32,18 +32,19 @@ $COMPUTER_RELAY_GPIO = array(17, NULL);
 In the example above, the first computer is controlled by GPIO 17, and the second computer has no relay control.
 
 ## Permissions
-The `www-data` user (which runs the Apache web server) needs permission to control GPIO via `pinctrl`. The setup script handles this automatically by:
-1. Adding `www-data` to the `gpio` group
-2. Creating a sudoers rule (`/etc/sudoers.d/rwsols-gpio`) allowing `www-data` to run `pinctrl` without a password
+The `www-data` user (which runs the Apache web server) needs permission to control GPIO via a dedicated helper script. The setup script handles this automatically by:
+1. Installing the `rwsols-relay` helper script to `/usr/local/bin/rwsols-relay`
+2. Adding `www-data` to the `gpio` group
+3. Creating a sudoers rule (`/etc/sudoers.d/rwsols-gpio`) allowing `www-data` to run only the relay helper without a password
 
 If you need to set this up manually:
 ```bash
-echo 'www-data ALL=(root) NOPASSWD: /usr/bin/pinctrl' | sudo tee /etc/sudoers.d/rwsols-gpio
-sudo chmod 440 /etc/sudoers.d/rwsols-gpio
+sudo install -m 755 rwsols-relay /usr/local/bin/rwsols-relay
+echo 'www-data ALL=(root) NOPASSWD: /usr/local/bin/rwsols-relay' | sudo install -m 440 /dev/stdin /etc/sudoers.d/rwsols-gpio
 sudo usermod -aG gpio www-data
 sudo reboot
 ```
-RWSOLS uses the `pinctrl` command (included with Raspberry Pi OS Bookworm) to read and set GPIO state.
+The `rwsols-relay` helper script wraps `pinctrl` (included with Raspberry Pi OS Bookworm) and restricts operations to get/on/off on valid GPIO pins only.
 
 # Setting up the Network and Router
 If you want to wake/sleep your machines from outside your network, you'll need to setup static DHCP leases, port forwarding, NAT Loopback, and a dynamic DNS service.
