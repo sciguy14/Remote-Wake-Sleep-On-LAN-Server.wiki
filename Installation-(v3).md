@@ -44,7 +44,7 @@ echo 'www-data ALL=(root) NOPASSWD: /usr/local/bin/rwsols-relay' | sudo install 
 sudo usermod -aG gpio www-data
 sudo reboot
 ```
-The `rwsols-relay` helper script wraps `pinctrl` (included with Raspberry Pi OS Bookworm) and restricts operations to get/on/off on valid GPIO pins only.
+The `rwsols-relay` helper script wraps `pinctrl` (included with Raspberry Pi OS Bookworm) and restricts operations to get/on/off exclusively on pins declared in `config.php`'s `$COMPUTER_RELAY_GPIO` array — any other pin is rejected with an error.
 
 # Setting up the Network and Router
 If you want to wake/sleep your machines from outside your network, you'll need to setup static DHCP leases, port forwarding, NAT Loopback, and a dynamic DNS service.
