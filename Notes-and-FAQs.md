@@ -18,6 +18,7 @@ Getting the DDNS working with a Domain whose DNS is handled by CloudFlare can be
 
 First, in your Cloudflare account, go to "My Profile > API Tokens". In the "API Tokens" section, click "Create Token". Configure the token with the following permissions:
 <img width="901" alt="image" src="https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/assets/709615/bbf2c86d-9af4-4063-aacb-1143869815c5">
+You can also restrict the zone to only the domain that you will be updating.
 
 Note the token that is provided to you. On your Pi, ensure you are on the latest release using the newest ddclient. Then, the `/etc/ddclient.conf` file should look something like below (note that the setup script will automatically generate the following configuration for you if you select cloudflare as your DDNS provider):
 
