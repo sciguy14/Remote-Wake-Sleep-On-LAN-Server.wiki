@@ -13,10 +13,29 @@ Use a tunnel if:
 Stick with port forwarding (or just LAN-only) if you don't have, or don't want to use, a domain on Cloudflare. A tunnel adds a dependency on Cloudflare being up, and all of your traffic passes through their network. See [[Security]] for what each mode exposes.
 
 # Prerequisites
-* A domain whose DNS is hosted on Cloudflare (a free Cloudflare account is fine). The hostname you pick, like `wol.example.com`, must be in that domain.
+* A domain whose DNS is managed by Cloudflare (a free Cloudflare account is fine). The hostname you pick, like `rwsols.example.com`, must be in that domain. See [Is my domain on Cloudflare?](#is-my-domain-on-cloudflare) below.
 * A Raspberry Pi with a supported CPU. `cloudflared` is installed from Cloudflare's apt repository, which supports 64-bit ARM (`arm64`), 32-bit ARM (`armhf`, ARMv7) and `amd64`. **ARMv6 boards (Pi Zero and original Pi 1) are not supported**; the wizard checks and stops with a message if it finds one.
 * RWSOLS V3 already cloned on the Pi (see the [[Installation (v3)|Installation-(v3)]] page). If you've already completed the full setup once, you can add the tunnel later by running `python3 setup.py --remote-access`.
 * For the automatic path: a Cloudflare API token (described below). For the manual path: a tunnel you created in the Cloudflare dashboard.
+
+# Is my domain on Cloudflare?
+Cloudflare Tunnel and Cloudflare Access only work for a domain whose **DNS is managed by Cloudflare**. That means the domain's nameservers are Cloudflare's (they look like `ada.ns.cloudflare.com`). It does not matter where you bought the domain, and you do not have to move the registration.
+
+People mix this up with dynamic DNS, so to be clear about the cases:
+
+| Your situation | Can you use the tunnel? |
+|---|---|
+| Domain's DNS is on Cloudflare, and ddclient on the Pi updates it (protocol `cloudflare`). | Yes. |
+| Domain's DNS is on Cloudflare, but your router or another tool updates the IP, or nothing does. | Yes. The tunnel does not use your home IP, so how (or whether) it is updated makes no difference. |
+| You use a dynamic DNS provider's own name (for example a `dyndns` or `no-ip` host name). | No. You don't control that domain's DNS. Use a domain of your own on Cloudflare, or stay with port forwarding. |
+| You own a domain, but its DNS is hosted somewhere else. | Not yet. Add the site in the Cloudflare dashboard, set the nameservers it shows you at your registrar, wait for Cloudflare to mark it active, then re-run `python3 setup.py --remote-access`. |
+| You have no domain. | No. Choose None (LAN only) or port forwarding with a dynamic DNS provider. |
+
+**The wizard checks this for you**, before the mode question. It looks up the nameservers of the names it already knows (a tunnel hostname from an earlier run, and the names in `/etc/ddclient.conf`). If one of them is on Cloudflare, the Tunnel option is offered and you are not asked anything. If none is, it asks: "Domain to use with Cloudflare, e.g. example.com (leave blank if you have none)". This is where you enter a Cloudflare-managed domain that the Pi's ddclient does not know about, for example one your router updates. A domain that is not on Cloudflare is reported with its actual nameservers, and you can try another or leave it blank.
+
+If no domain qualifies, the Cloudflare Tunnel option is left out of the mode list, and the wizard prints "Skipping the Cloudflare Tunnel and Cloudflare Access options." followed by the reason. Two exceptions keep the option visible: the lookup itself failed (no internet, DNS over HTTPS blocked), or the install is already in Tunnel mode.
+
+The lookup is an ordinary public DNS question (NS records, sent over HTTPS to Cloudflare's public resolver at `cloudflare-dns.com`). It needs no Cloudflare login or API token, and sends nothing but the domain name.
 
 # How it fits together
 `cloudflared` does not talk to your normal web server port. The wizard adds a second Apache virtual host that only listens on the Pi's loopback address (by default `127.0.0.1:8080`), and `cloudflared` forwards to that. Your normal LAN listener (ports 80/443) is untouched, so you can keep using RWSOLS on your LAN exactly as before.
@@ -56,8 +75,8 @@ Use a dedicated subdomain such as `wol.example.com` rather than the bare domain 
 ## Walkthrough: automatic path
 These are the prompts, in the order they appear:
 
-1. **Remote access mode.** "Choose a remote access mode." Pick `3` for Cloudflare Tunnel. (The default is `1` None for a new install, or `2` Port forwarding if an existing install is detected.) If you were previously on Cloudflare Tunnel and pick a different mode here, the wizard offers to remove the old tunnel setup first.
-2. **Public hostname.** A short explanation box comes first (see [Choosing the hostname](#choosing-the-hostname)), then "Public hostname for RWSOLS (e.g. rwsols.example.com)". It must be a full domain name on Cloudflare.
+1. **Cloudflare check, then remote access mode.** The wizard first checks that your domain's DNS is on Cloudflare (see [Is my domain on Cloudflare?](#is-my-domain-on-cloudflare)) and may ask you for a domain. Then: "Choose a remote access mode." Pick Cloudflare Tunnel (`3`). (The default is `1` None for a new install, or `2` Port forwarding if an existing install is detected.) If you were previously on Cloudflare Tunnel and pick a different mode here, the wizard offers to remove the old tunnel setup first.
+2. **Public hostname.** A short explanation box comes first (see [Choosing the hostname](#choosing-the-hostname)), then "Public hostname for RWSOLS (e.g. rwsols.example.com)". It must be a full domain name in a domain on Cloudflare; the wizard looks it up and asks again if it is not.
 3. **ddclient warning.** If your hostname is also in `/etc/ddclient.conf`, you'll get a warning. See the troubleshooting section below.
 4. **Local port.** "Local port for the loopback Apache listener cloudflared connects to" (default `8080`). This is a loopback-only Apache listener that only cloudflared on this Pi can reach; your LAN site on ports 80/443 is not touched. It checks that the port is free, and asks again if not.
 5. **Automatic or manual.** "How should the tunnel be set up?" Pick `1` for Automatic.

@@ -37,6 +37,8 @@ If none of these are present in your file, RWSOLS behaves exactly as it did befo
 | `$TUNNEL_ORIGIN_PORT` | int | `8080` | The port of that listener. Also only used by the setup script. Changing it by hand does nothing until you re-run `python3 setup.py --remote-access`. |
 | `$ACCESS_TEAM_DOMAIN` | string or `NULL` | `NULL` | Your Cloudflare Access team domain, without `https://`, for example `"example.cloudflareaccess.com"`. |
 | `$ACCESS_AUD` | string or `NULL` | `NULL` | The Application Audience (AUD) tag of your Access application: 64 hexadecimal characters. |
+| `$LOGIN_MAX_ATTEMPTS` | int | `5` | How many wrong passphrases one client address may send within `$LOGIN_LOCKOUT_SECONDS` before it is locked out. `0` turns throttling off. Applies even when the line is missing from `config.php`. |
+| `$LOGIN_LOCKOUT_SECONDS` | int | `900` | How long a lockout lasts, in seconds. Wrong passphrases are counted over the same period. |
 
 ## How `$ALLOWED_HOSTS` matching works
 * Each entry is an exact host name or IP address. There are no wildcards or suffix matching: an entry like `*.example.com` never matches anything.

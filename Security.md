@@ -44,11 +44,24 @@ If you enable Access, you have two layers. Cloudflare checks who you are before 
 
 Service tokens (for scripts and shortcuts) are described on the [[Access page|Adding-Cloudflare-Access-(optional)]].
 
+# Login throttling
+RWSOLS limits passphrase guessing. After 5 wrong passphrases from one client address within 15 minutes, that address is locked out for 15 minutes. During the lockout the passphrase is not checked at all, so even the right one is refused, with the message "Too many incorrect passphrase attempts" and HTTP status 429. A correct passphrase before the limit resets the count.
+
+* The limit and the lockout time are `$LOGIN_MAX_ATTEMPTS` and `$LOGIN_LOCKOUT_SECONDS` in `config.php`. `$LOGIN_MAX_ATTEMPTS = 0;` turns it off. It is on by default, including for installs upgraded from a version without it.
+* The client address is the connecting IP. IPv6 addresses are counted per /64 network. For requests that arrive through the Cloudflare Tunnel, the visitor address that Cloudflare reports is used; on the normal LAN/port forwarding listener that header is ignored, because anyone could forge it.
+* Locked yourself out? Wait, or restart Apache (`sudo systemctl restart apache2`), which clears the counters.
+* This slows down guessing from one address. It does not stop an attacker who spreads guesses over many addresses, so a long passphrase still matters. Cloudflare Access in front of the tunnel is the stronger protection.
+* If the counter files cannot be written, RWSOLS does not lock anyone out (and logs that), so that a disk problem cannot lock you out of your own server.
+
+# File permissions
+`config.php` holds the passphrase hash and the list of your machines. The setup script makes the served copy, `/var/www/html/config.php`, readable only by root and the web server (owner `root`, group `www-data`, mode 640). Each time the script replaces the web root it keeps the previous one as `/var/www/html_backup_<date>`; those folders contain older copies of `config.php`, so the script makes them readable only by root. Use `sudo` to look at either. The script does not delete old backups; remove the ones you no longer want with `sudo rm -r`.
+
 # Logging
 RWSOLS writes to syslog, tag `rwsols`. View it with:
 
 `sudo journalctl -t rwsols -n 50`
 
+* `login lockout client=<ip> seconds=<n>` when an address is locked out for too many wrong passphrases.
 * With `$LOG_HOST_REJECTIONS = true`: `rejected request with disallowed Host "..." from <ip>`.
 * With Access: `denied tunnel request from <ip>: <reason>` when PHP rejects a token, and, for each wake, sleep or status request made through Access, `access identity "<email>" from <ip> POST action "<action>" computer "<n>"`.
 * Logging is rate limited: at most 10 lines per minute for each kind, then a one line summary of how many were suppressed. Log values are cleaned of unprintable characters and quotes before they are written.
