@@ -50,6 +50,14 @@ You can pick Cloudflare Tunnel as part of the full setup (`python3 setup.py`; th
 If you want to see what it will do first, add `--dry-run`: it asks all the questions, prints what it would change (`[dry-run] would run: ...`), and changes nothing. Read-only calls to the Cloudflare API still happen in a dry run, so for the automatic path you still need to supply a token.
 
 ## The Cloudflare API token (automatic path)
+**Already using Cloudflare for dynamic DNS on the Pi?** Then ddclient has a Cloudflare API token in `/etc/ddclient.conf`, and the wizard offers to use it ("Check whether the dynamic DNS token can be used?"). It checks what the token can do and tells you the result:
+
+* If the token has the permissions listed below, the wizard uses it and you paste nothing.
+* A token made only for dynamic DNS normally has the two Zone permissions but not `Account > Cloudflare Tunnel > Edit`. The wizard lists what is missing. You can then add the permission to that token in the Cloudflare dashboard (My Profile > API Tokens > Edit) and run the wizard again, or paste a different token.
+* The trade-off: the ddclient token is stored on the Pi for good (readable only by root), so widening it leaves a more powerful token there permanently. A separate token that you paste once and delete afterwards is the tighter choice. Both work.
+
+The offer only appears when every entry in `/etc/ddclient.conf` uses `protocol=cloudflare` with `login=token`. A Global API Key (login set to your email address) is never used. Setting `CLOUDFLARE_API_TOKEN` skips the offer.
+
 For the automatic path the wizard needs an API token so it can create the tunnel and DNS record for you. Create one at https://dash.cloudflare.com/profile/api-tokens ("Create Token" > "Create Custom Token") with at least these permissions:
 
 * Account > Cloudflare Tunnel > Edit
