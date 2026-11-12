@@ -2,6 +2,18 @@ _These are the instructions for installing V3 of RWSOLS._
 
 Ready to get the Remote Wake/Sleep-on-LAN Server (RWSOLS) installed? OK! You should read the [[terminology|Terminology]] page first, so you know what we're talking about. Done? Cool.
 
+# Choosing how you'll reach RWSOLS
+Before you start, decide how you want to reach RWSOLS when you're away from home. The setup script asks you to choose one of three **remote access modes**, and you can re-run it later to switch:
+
+1. **None (LAN only).** RWSOLS is only reachable from inside your home network. This is the default for a new install. If that's all you want, skip the router and dynamic DNS sections below.
+2. **Port forwarding (the original, legacy method).** Static DHCP leases, router port forwards for 80/443, and dynamic DNS, with an optional Let's Encrypt certificate. This is what the rest of this page documents in detail, and it is the default when the script finds an existing install.
+3. **Cloudflare Tunnel.** No router changes, no open ports, and no dynamic DNS. A small service on the Pi connects out to Cloudflare. You need a domain on Cloudflare, and a Pi that isn't an ARMv6 model (Pi Zero or Pi 1). You can optionally put a Cloudflare Access login in front. Skip the router and dynamic DNS sections below and see [[Remote Access with Cloudflare Tunnel|Remote-Access-with-Cloudflare-Tunnel]] and [[Adding Cloudflare Access (optional)|Adding-Cloudflare-Access-(optional)]].
+
+Whichever you pick, the script can also enable a hostname allowlist, which protects against DNS rebinding. See [[Security]] for what each mode exposes. All of the settings are described on the [[Configuration Reference|Configuration-Reference]] page.
+
+If you are upgrading an existing install, nothing changes unless you opt in. Re-running `python3 setup.py` just asks the extra mode question (the default is port forwarding, the previous behavior) and an optional allowlist question (the default is off).
+
+
 # Setting up the Remote Machine(s)
 You'll need to get your remote machine(s) set up to support WOL Magic packets. If you're using a Windows remote machine, and you want to be able to put it to sleep Remotely, too, you need to set that up.
 
@@ -11,6 +23,8 @@ You'll need to get your remote machine(s) set up to support WOL Magic packets. I
 * If the Remote computer is Windows 10/11, its Sleep settings may prevent it from supporting Wake-On-LAN. You can fix this by disabling "Fast Boot". You can find instructions how to disable Fast Boot, [here](http://www.tenforums.com/tutorials/4189-fast-startup-turn-off-windows-10-a.html).
 
 # Setting up the Network and Router
+_This section (and the next one) is only needed for the legacy **Port forwarding** mode. Skip it if you chose None or Cloudflare Tunnel._
+
 If you want to wake/sleep your machines from outside your network, you'll need to setup static DHCP leases, port forwarding, NAT Loopback, and a dynamic DNS service.
 
 * Log into your Router’s administration panel (in most scenarios you can do this by visiting your Gateway IP from your browser). Find the status page and locate the listing of attached clients. Identify your Raspberry Pi and your computer by their hostnames, and copy down their MAC addresses, and IP addresses. In the screenshot below, the hostname of the computer I want to control is “PHOENIX” and the Pi’s hostname is, appropriately, “raspberrypi.” This will vary by router, but the listing will look something like this (Note: I blurred out some of my personal info):  
@@ -22,6 +36,8 @@ If you want to wake/sleep your machines from outside your network, you'll need t
 * Ensure that NAT Loopback is enabled on your router. This is necessary for the automatic cert script setup. Most modern routers support this, but you might have to turn it on if it isn't enabled by default.
 
 # Picking a Domain Name and a Dynamic DNS Updating Strategy
+_Legacy **Port forwarding** mode only. Cloudflare Tunnel does not use dynamic DNS._
+
 Your home network is connected to the internet via your router. The WAN port of your router connects to your ISP via a modem, and is assigned a public-facing IP address. If this IP address is static (unchanging) then you can simply point a domain name that you own at this IP address, and you'll be able to access it using that URL. However, most residential ISPs will not assign you a static IP unless you pay extra for the privilege. Instead, your home's public-facing IP is "dynamic" - it is likely to change whenever your modem power-cycles, or at any other interval the ISP deems fit. If your public-facing IP address is constantly changing, then how can we point a URL at this IP? The answer is to use a "Dynamic DNS Service". These services use a small application within your home network to periodically query for your public-facing IP and automatically update your domain name's DNS record to point at your new IP when it changes. This ensures that when you navigate to your URL (like wol.example.com), it will be pointing at your home network's public facing IP.
   
 Before you decide on your preferred approach for updating your DNS entry, decide what kind of URL you want to use. You can either use a free service like no-ip.com (described below) to get a URL like yoursite.no-ip.org, or you can use your own domain/subdomain. For instance, if you already own a domain like `johnsmith.com`, you might as well just create a subdomain like `myhome.johnsmith.com`. You're paying for the domain anyways (subdomains won't cost you any extra), and it will be easy for you to remember. Or, you could also just buy a dedicated domain to point at your home, like `johns-home.com`. Domains have become very affordable in recent years, with .com domains costing only about $10/year. Note that if you plan to enable encryption for your WOL server, and your ISP blocks port 80 traffic, then you must use a domain provider that allows you add DNS TXT records to authenticate a signed certificate. I don't think that the free no-ip.com allows you to do this. If using your own domain name, I suggest transferring your registration to a registrar that natively supports synthetic DDNS records. I personally use Cloudflare as my registrar and DNS provider, which does [support API-based Dynamic DNS changes](https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/wiki/Notes-and-FAQs#cloudflare-ddns).
@@ -57,8 +73,21 @@ If you need to use older software for some reason, [Version 2.x](https://github.
 * Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server`
 * Run the setup script, which will perform the necessary package installation, configure permissions, and make adjustments to improve security. As with all scripts from the internet, I suggest you read it and understand it before blindly executing it!
 `python3 setup.py`
+* The script first installs the packages and copies the web files, and then asks the remote access mode question ("Choose a remote access mode."). The rest depends on your answer:
+  * **Port forwarding:** the script walks you through ddclient (dynamic DNS), checks that your URL resolves and that ports 80/443 reach the Pi, and sets up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80, as described below.
+  * **None or Cloudflare Tunnel:** the DDNS and port checks are skipped. Instead, the script asks for the name you use to reach the Pi on your LAN (it suggests your Pi's hostname followed by `.local`, and uses it as the self-signed certificate name), and how to serve RWSOLS on your LAN: keep the existing encryption settings, use a self-signed certificate, or use no encryption. For Cloudflare Tunnel, the tunnel (and optional Access) questions come after you have edited the config file; see the [[Cloudflare Tunnel page|Remote-Access-with-Cloudflare-Tunnel]].
+* In every mode, near the end the script asks whether to enable the hostname allowlist. It's optional; see [[Security]] before enabling it.
 * Follow the instructions in that script until it tells you it is done. The script will automatically handle setting up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80.
 * If your Pi is not reachable on port 80, the script will give you additional options for installing a self-signed cert, or not enabling encryption.
 * At the end of the setup process, you will provide a password that will be used to authenticate you, and you'll be dropped into a text editor for the config file where you can enter the IP/MAC/Name info for the computers you wish to wake/sleep.
   
-You can now access your web site at the dynamic DNS URL that you specified! Enjoy Waking and Sleeping remotely.
+You can now access your web site at the dynamic DNS URL that you specified (port forwarding), at your Cloudflare Tunnel hostname (tunnel), or at your Pi's LAN name (none)! Enjoy Waking and Sleeping remotely.
+
+## Changing remote access settings later
+You don't need to run the whole script again to change how RWSOLS is reached. These options only run the remote access part (mode, hostname allowlist, Cloudflare Tunnel and Access):
+
+* `python3 setup.py --remote-access` asks the mode, allowlist, Tunnel and Access questions again. Use it to switch modes, and after editing the remote access settings in `config.php` by hand (so the copy in `/var/www/html` and the generated Apache configuration are updated).
+* `python3 setup.py --remove-tunnel` removes the Cloudflare Tunnel setup that the script created.
+* Add `--dry-run` to either to print what would be done without changing anything. Add `--force` to `--remote-access` to replace a conflicting DNS record for the tunnel hostname.
+
+Running `python3 setup.py` with no options does the full setup, as above.
