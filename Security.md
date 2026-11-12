@@ -1,0 +1,72 @@
+This page explains what RWSOLS protects, what each remote access mode exposes, and how the hostname allowlist and Cloudflare Access work. It is a description of what the code does, not a guarantee. Read it alongside [[Remote Access with Cloudflare Tunnel|Remote-Access-with-Cloudflare-Tunnel]] and [[Adding Cloudflare Access|Adding-Cloudflare-Access-(optional)]].
+
+# Threat model, briefly
+RWSOLS is a small web page that can wake up and put to sleep computers on your home network. There are no user accounts: one shared passphrase (stored only as a hash) protects the wake, sleep and status actions. What I'm worried about, roughly in order:
+
+1. **Strangers on the internet** finding the page and guessing the passphrase, or poking at the web server. This depends on how you expose it (see below).
+2. **Eavesdroppers** reading the passphrase in transit. That's what HTTPS is for.
+3. **DNS rebinding.** A malicious web page, opened in a browser on your own network, can use a domain name it controls and then re-point that name at your Pi's LAN address. The browser then happily talks to the Pi on the page's behalf, from inside your network. The hostname allowlist is the defense for this.
+4. **Someone going around your front door**, for example reaching the Pi's web server directly when a login is supposed to be in front of it. Cloudflare Access verification is the defense for this.
+
+What RWSOLS can't do for you: protect a weak passphrase, or protect you if someone is already on your LAN with a browser (LAN visitors can reach the LAN listener directly, and only need the passphrase).
+
+# What each mode exposes
+| Mode | What's reachable from the internet | Notes |
+|---|---|---|
+| None (LAN only) | Nothing. | Only devices on your network can reach RWSOLS. The allowlist still helps against rebinding. |
+| Port forwarding (legacy) | Your Pi's Apache, on ports 80/443 of your home IP. | Your home IP is published through DDNS and your web server faces the internet. Anyone who finds the hostname can reach the login page. Use HTTPS. |
+| Cloudflare Tunnel | Nothing inbound. The Pi connects out to Cloudflare. | Your home IP isn't in DNS and you have no open ports. Cloudflare terminates HTTPS for your hostname and sees the traffic. Anyone who finds the hostname can reach the login page, unless you add Access. |
+| Cloudflare Tunnel + Access | Nothing inbound. | Visitors must also pass Cloudflare Access's login. RWSOLS verifies Access's signed token itself. |
+
+In Tunnel mode, `cloudflared` connects to a separate Apache virtual host that listens on the loopback address only (`127.0.0.1:8080` by default). It is not reachable from your LAN. The regular LAN listener is unchanged, so LAN users keep using it, and **the LAN listener does not require Access**: anyone on your LAN who reaches the Pi under one of its LAN names still only needs the passphrase.
+
+# The hostname allowlist
+When `$ALLOWED_HOSTS` lists at least one name, RWSOLS only answers requests whose `Host` header is on the list. This is what stops a rebinding page: its requests carry the attacker's domain name in the Host header, which isn't on your list.
+
+* Rejected requests get **HTTP 421 with an empty body**, for every path, including images, CSS and other static files.
+* Matching is exact: case-insensitive, the port and one trailing dot are ignored, and there are no wildcards. A bare IP is rejected unless that exact IP is listed (LAN users can list the Pi's LAN IP, or its `.local` name). A missing Host header is rejected.
+* It is enforced by Apache and again by PHP. The Apache part is a generated file, `/etc/apache2/conf-available/rwsols-allowed-hosts.conf`, containing a server-level `<If>` block, so it applies to every virtual host, including the one that certbot creates. PHP checks the same list as a second layer.
+* `$ALLOW_LOCALHOST` additionally allows `localhost`, `127.0.0.1` and `[::1]`.
+* Editing config.php by hand does not update Apache. Re-run `python3 setup.py --remote-access` afterwards.
+
+It's off by default, and the wizard asks about it. With the allowlist on, anything you used to type to reach RWSOLS that isn't listed stops working. That's the point, but it's also the way to lock yourself out; see the recovery section below.
+
+## The TLS / SNI limitation
+The allowlist works at the HTTP layer. When a browser connects over HTTPS, it first does a TLS handshake and names the site it wants (SNI). Apache still completes that handshake for an unlisted or missing SNI name and presents its certificate. Only the HTTP request that follows is refused with the 421. So an observer can still learn that something is listening and what certificate it presents, and a certificate issued for your hostname is visible to anyone who connects. Refusing the handshake itself would need a default virtual host with a dummy certificate, which conflicts with how certbot manages virtual hosts, so I haven't done it. In Tunnel mode this doesn't apply to the public side: Cloudflare handles TLS for your hostname.
+
+# Cloudflare Access verification
+If you enable Access, you have two layers. Cloudflare checks who you are before passing the request to the Pi. RWSOLS then checks, for requests for the tunnel hostname or arriving on the tunnel listener, that the request carries a valid `Cf-Access-Jwt-Assertion` token.
+
+* Apache refuses requests with no such header (403), including for static files. The loopback virtual host does it for every Host it receives, and a server-level rule does it for the tunnel hostname on any other virtual host.
+* PHP verifies the token's RS256 signature against the keys at `https://<team domain>/cdn-cgi/access/certs`, then checks the audience (`$ACCESS_AUD`), the issuer (`https://<team domain>`) and the expiry and start times (60 seconds of leeway for clock differences). Failures get an empty 403.
+* The keys are cached for about an hour, and refetched at most about once a minute.
+* **It fails closed.** If Cloudflare's key endpoint is unreachable and the cached keys have expired, tunnel requests are denied. Setting only one of `$ACCESS_TEAM_DOMAIN` and `$ACCESS_AUD` also denies all tunnel requests.
+
+Service tokens (for scripts and shortcuts) are described on the [[Access page|Adding-Cloudflare-Access-(optional)]].
+
+# Logging
+RWSOLS writes to syslog, tag `rwsols`. View it with:
+
+`sudo journalctl -t rwsols -n 50`
+
+* With `$LOG_HOST_REJECTIONS = true`: `rejected request with disallowed Host "..." from <ip>`.
+* With Access: `denied tunnel request from <ip>: <reason>` when PHP rejects a token, and, for each wake, sleep or status request made through Access, `access identity "<email>" from <ip> POST action "<action>" computer "<n>"`.
+* Logging is rate limited: at most 10 lines per minute for each kind, then a one line summary of how many were suppressed. Log values are cleaned of unprintable characters and quotes before they are written.
+* Apache's own logs are in `/var/log/apache2`. The tunnel listener has its own, `tunnel_access.log` and `tunnel_error.log`. Requests refused by Apache itself (the allowlist, or a missing Access header) show up there, not as `rwsols` lines.
+
+The passphrase is never logged.
+
+# Locked yourself out?
+If you enabled the allowlist and can no longer reach RWSOLS (you typed the wrong names, or you're browsing by an IP or name that isn't listed), use SSH or a keyboard on the Pi. Any one of these fixes it:
+
+1. Re-run `python3 setup.py --remote-access`, and answer No to "Enable the hostname allowlist?" (choose `2`). This is the cleanest way.
+2. Turn off the Apache half by hand, and edit the list:
+   * `sudo a2disconf rwsols-allowed-hosts && sudo systemctl reload apache2`
+   * Set `$ALLOWED_HOSTS = array();` in **both** copies of config.php: the one in the repo folder (`www/html/config.php`) and the one in `/var/www/html/config.php`.
+3. If you only need a name added, add it to `$ALLOWED_HOSTS` in the repo's config.php and run `python3 setup.py --remote-access`.
+
+If it's Access that's locking you out (403s), see the troubleshooting on the [[Access page|Adding-Cloudflare-Access-(optional)]]. You can always reach RWSOLS on your LAN through its LAN name, as long as that name is allowed.
+
+# Other notes
+* The tunnel token is stored in `/etc/cloudflared/rwsols-tunnel.env`, readable only by root. The Cloudflare API token you give the wizard is held in memory and never written to disk. The wizard's state file (`.rwsols_remote_access.json`) records only what it created, with no secrets.
+* Keep your Pi updated, use a strong passphrase, and prefer HTTPS everywhere you can.
