@@ -1,0 +1,141 @@
+_This page describes the Cloudflare Tunnel remote access mode of RWSOLS V3. For the original router-based method, see the port forwarding sections of the [[Installation (v3)|Installation-(v3)]] page._
+
+# Why use a tunnel?
+The original way to reach RWSOLS from outside your house is to forward ports 80 and 443 on your router to the Pi, and keep a dynamic DNS record pointed at your home IP. That works, but it means your Pi's web server is on the open internet, your home IP is published in DNS, and some ISPs block port 80 (which also breaks automatic certificate renewal).
+
+A Cloudflare Tunnel flips this around. A small program called `cloudflared` runs on the Pi and makes an **outbound** connection to Cloudflare. Cloudflare answers requests for your hostname (for example `wol.example.com`) and passes them down that connection to the Pi. You open no ports on your router, you don't need DDNS, your home IP isn't in DNS, and Cloudflare provides the HTTPS certificate for your hostname.
+
+Use a tunnel if:
+* your ISP blocks port 80/443, or puts you behind CGNAT (so port forwarding can't work at all),
+* you'd rather not have any inbound ports open,
+* you want to put a login in front of RWSOLS with [[Cloudflare Access|Adding-Cloudflare-Access-(optional)]].
+
+Stick with port forwarding (or just LAN-only) if you don't have, or don't want to use, a domain on Cloudflare. A tunnel adds a dependency on Cloudflare being up, and all of your traffic passes through their network. See [[Security]] for what each mode exposes.
+
+# Prerequisites
+* A domain whose DNS is hosted on Cloudflare (a free Cloudflare account is fine). The hostname you pick, like `wol.example.com`, must be in that domain.
+* A Raspberry Pi with a supported CPU. `cloudflared` is installed from Cloudflare's apt repository, which supports 64-bit ARM (`arm64`), 32-bit ARM (`armhf`, ARMv7) and `amd64`. **ARMv6 boards (Pi Zero and original Pi 1) are not supported**; the wizard checks and stops with a message if it finds one.
+* RWSOLS V3 already cloned on the Pi (see the [[Installation (v3)|Installation-(v3)]] page). If you've already completed the full setup once, you can add the tunnel later by running `python3 setup.py --remote-access`.
+* For the automatic path: a Cloudflare API token (described below). For the manual path: a tunnel you created in the Cloudflare dashboard.
+
+# How it fits together
+`cloudflared` does not talk to your normal web server port. The wizard adds a second Apache virtual host that only listens on the Pi's loopback address (by default `127.0.0.1:8080`), and `cloudflared` forwards to that. Your normal LAN listener (ports 80/443) is untouched, so you can keep using RWSOLS on your LAN exactly as before.
+
+I did it this way on purpose. If you point the tunnel at port 80 and your install uses HTTPS (`$USE_HTTPS` or a certbot certificate), RWSOLS redirects HTTP to HTTPS, and Cloudflare would follow that redirect straight back to itself in an endless loop. The loopback listener doesn't redirect, and because it is bound to `127.0.0.1` nothing else on your network can reach it.
+
+# Running the wizard
+You can pick Cloudflare Tunnel as part of the full setup (`python3 setup.py`; the remote access question comes right after the web files are copied), or run just the remote access part at any time:
+
+`python3 setup.py --remote-access`
+
+If you want to see what it will do first, add `--dry-run`: it asks all the questions, prints what it would change (`[dry-run] would run: ...`), and changes nothing. Read-only calls to the Cloudflare API still happen in a dry run, so for the automatic path you still need to supply a token.
+
+## The Cloudflare API token (automatic path)
+For the automatic path the wizard needs an API token so it can create the tunnel and DNS record for you. Create one at https://dash.cloudflare.com/profile/api-tokens ("Create Token" > "Create Custom Token") with at least these permissions:
+
+* Account > Cloudflare Tunnel > Edit
+* Zone > DNS > Edit (restrict it to the zone that contains your hostname)
+* Zone > Zone > Read (same zone)
+
+If you also want the wizard to set up Cloudflare Access, add the permissions listed on the [[Access page|Adding-Cloudflare-Access-(optional)]].
+
+You can either set the token in an environment variable before running the wizard, or paste it when asked (the prompt is hidden):
+
+`CLOUDFLARE_API_TOKEN=your_token python3 setup.py --remote-access`
+
+The token is kept in memory only. It is never written to config.php, the state file, or anywhere else on disk. You can delete the token in the Cloudflare dashboard when you're done.
+
+## Walkthrough: automatic path
+These are the prompts, in the order they appear:
+
+1. **Remote access mode.** "Choose a remote access mode." Pick `3` for Cloudflare Tunnel. (The default is `1` None for a new install, or `2` Port forwarding if an existing install is detected.) If you were previously on Cloudflare Tunnel and pick a different mode here, the wizard offers to remove the old tunnel setup first.
+2. **Public hostname.** "Public hostname for RWSOLS (e.g. wol.example.com)". It must be a full domain name on Cloudflare.
+3. **Local port.** "Local port for the loopback Apache listener cloudflared connects to" (default `8080`). It checks that the port is free, and asks again if not.
+4. **ddclient warning.** If your hostname is also in `/etc/ddclient.conf`, you'll get a warning. See the troubleshooting section below.
+5. **Automatic or manual.** "How should the tunnel be set up?" Pick `1` for Automatic.
+6. **Tunnel name.** "Tunnel name" (default `rwsols`). If a tunnel with that name already exists and is managed from the Cloudflare dashboard, the wizard reuses it. If one exists but is configured through a local config file, the wizard stops and asks you to choose another name.
+7. **Cloudflare Access.** "Enable Cloudflare Access for wol.example.com?" (default No). Say No for now if you just want the tunnel. The questions that follow are covered on the [[Access page|Adding-Cloudflare-Access-(optional)]].
+8. **Hostname allowlist.** First, if the Pi's LAN IP was detected: "Also allow browsing by LAN IP ...?" (default No). Then "Enable the hostname allowlist?" Pick `1` to turn it on. The tunnel hostname is always added to the list for you. You are asked for any other allowed names (a `.local` name for your Pi is suggested), whether to also allow localhost, and whether to log rejected requests to syslog. This is optional, but recommended; read [[Security]] first so you know what you're signing up for.
+9. **API token.** If you didn't set `CLOUDFLARE_API_TOKEN`, the wizard shows the permissions it needs and asks for "Cloudflare API token" (hidden).
+
+Then the wizard goes to work. In order, it:
+* finds the Cloudflare zone for your hostname,
+* finds or creates the tunnel (a remotely-managed tunnel, named `rwsols` unless you chose otherwise),
+* sets the tunnel's ingress: your hostname forwards to `http://127.0.0.1:8080`, and anything else gets a 404. If the tunnel already had other ingress rules, they are kept, and the wizard tells you so,
+* creates (or updates) a **proxied CNAME** record for your hostname pointing at `<tunnel-id>.cfargotunnel.com`. If a different A, AAAA or CNAME record already exists for that name, the wizard stops and shows it. Delete it yourself, or re-run with `--force` to have the wizard replace it,
+* writes the new settings into config.php and copies it to `/var/www/html`,
+* writes and enables the Apache loopback virtual host (and the allowlist configuration if you enabled it), checking Apache's configuration before reloading it,
+* installs `cloudflared` from Cloudflare's apt repository, if it isn't already there, and installs and starts the `rwsols-cloudflared` service,
+* runs some checks and prints `[ok]` or `[FAIL]` for each: the service is active, the local origin answers for your hostname, (with Access) the origin refuses requests that have no Access header, the tunnel is connected to Cloudflare, and `https://<your hostname>` responds.
+
+The whole thing is safe to re-run. It reuses what exists and only changes what's different.
+
+At the end it reminds you to remove your router's port forwards for 80/443, and to deal with certbot renewal if applicable (see below).
+
+## Walkthrough: manual path
+Choose this if you'd rather not create an API token, or you want to create the tunnel yourself. The dashboard menu names change from time to time; the names below are the current ones at the time of writing.
+
+1. In the Cloudflare dashboard, open Zero Trust (Cloudflare One) and go to Networking > Tunnels. (Older versions of the dashboard call this Networks > Tunnels.) Select "Create a tunnel", choose the Cloudflared connector, and give it a name.
+2. The page then shows an install command that includes a long token (the string after `--token`). Copy just the token. **Don't run that command on your Pi**; the wizard installs the service for you.
+3. In that tunnel's settings, add a published application (public hostname) route:
+   * Hostname: `wol.example.com` (your subdomain and domain)
+   * Service: type HTTP, URL `127.0.0.1:8080` (if you chose a different local port, use that). In the newer interface this is a single "Service URL" field: `http://127.0.0.1:8080`.
+   
+   The dashboard creates the DNS record for the hostname when you save the route.
+4. On the Pi, run `python3 setup.py --remote-access`, pick mode `3`, enter the same hostname and port, and pick `2` (Manual) when asked how the tunnel should be set up.
+5. Answer the Access and allowlist questions as above. Then paste the tunnel token when asked for "Tunnel token" (hidden). The wizard checks that it looks like a tunnel token.
+
+The rest is the same as the automatic path, except that the wizard never touches your Cloudflare account, so there is nothing for it to create there (and nothing for it to remove later).
+
+# What gets installed where
+| What | Where |
+|---|---|
+| Loopback Apache virtual host (listens on `127.0.0.1:8080` by default; logs to `tunnel_access.log` and `tunnel_error.log` in `/var/log/apache2`) | `/etc/apache2/sites-available/rwsols-tunnel.conf`, enabled with `a2ensite` |
+| Hostname allowlist, if enabled | `/etc/apache2/conf-available/rwsols-allowed-hosts.conf`, enabled with `a2enconf` |
+| systemd service | `/etc/systemd/system/rwsols-cloudflared.service` (`rwsols-cloudflared`) |
+| Tunnel token (owned by root, mode 0600) | `/etc/cloudflared/rwsols-tunnel.env` |
+| `cloudflared` package and Cloudflare's signing key and apt source | `/usr/share/keyrings/cloudflare-main.gpg`, `/etc/apt/sources.list.d/cloudflared.list` |
+| Settings | `www/html/config.php` in the repo folder, copied to `/var/www/html/config.php` |
+| A record of what the wizard created, so it can undo it (contains no secrets) | `.rwsols_remote_access.json` in the repo folder |
+
+You may wonder why I don't just use `cloudflared service install <token>`, which is what Cloudflare's dashboard suggests. It writes the token right into the systemd unit file, which anyone with a login on the Pi can read. The wizard writes its own unit that reads the token from the root-only environment file instead. The service runs as an unprivileged, sandboxed user.
+
+DDNS is left alone. If you have `ddclient` running for other hostnames, it keeps running.
+
+# Switching back and removing the tunnel
+To switch modes, run `python3 setup.py --remote-access` again and pick a different mode. If a tunnel setup exists, the wizard asks "Remove the tunnel setup now ...?" To remove it without changing anything else, run:
+
+`python3 setup.py --remove-tunnel`
+
+You'll be asked to confirm. The wizard removes only what it created, according to `.rwsols_remote_access.json`:
+* the `rwsols-cloudflared` service and `/etc/cloudflared/rwsols-tunnel.env`,
+* the Apache virtual host `rwsols-tunnel`,
+* the `$TUNNEL_HOSTNAME`, `$ACCESS_TEAM_DOMAIN` and `$ACCESS_AUD` settings in config.php (and the tunnel hostname from `$ALLOWED_HOSTS`),
+* if you give it an API token: the DNS record, the tunnel, and any Access application, policies and service token that it created. It only deletes the DNS record if it still points at the wizard's tunnel.
+
+It prints a list of what it removed and what it left alone (for example, a tunnel that already existed before the wizard ran). If you don't provide a token, the Cloudflare-side items are left in place and the wizard tells you to delete them in the dashboard. It then offers to uninstall the `cloudflared` package. Cloudflare's apt source and key stay on the system. Your router's port forwards (if you want to go back to port forwarding) are, of course, up to you.
+
+`--dry-run` works with `--remove-tunnel` too.
+
+# Troubleshooting
+**The wizard says the service isn't active, or the site doesn't load.** Look at the service log:
+`sudo journalctl -u rwsols-cloudflared -n 50`
+Common causes are no outbound internet from the Pi, or a tunnel token that doesn't belong to the tunnel you routed the hostname to. Restart with `sudo systemctl restart rwsols-cloudflared`. `sudo systemctl status rwsols-cloudflared` shows whether it's running.
+
+**I get a blank page and HTTP 421.** The hostname allowlist is rejecting the request. The tunnel hostname is added to `$ALLOWED_HOSTS` automatically by the wizard, but if you edited config.php by hand, check that it's listed, then re-run `python3 setup.py --remote-access` so the Apache configuration is regenerated. Turn on `$LOG_HOST_REJECTIONS` and look at `journalctl -t rwsols`. See [[Security]].
+
+**I get a 403.** That's Cloudflare Access, not the allowlist. See the [[Access page|Adding-Cloudflare-Access-(optional)]].
+
+**The browser says "too many redirects" (redirect loop).** The tunnel is pointed at port 80 (or at an HTTPS-redirecting site) instead of the loopback listener. In the Cloudflare dashboard, check the tunnel's route: the service should be `http://127.0.0.1:8080`, not `http://localhost` or `http://localhost:80`.
+
+**"A DNS record for ... already exists".** Something else already owns that name (an old A record from port forwarding, for example). The wizard won't overwrite it. Either delete the record in the Cloudflare DNS dashboard, or re-run with `--force`, which replaces it with the tunnel's CNAME.
+
+**ddclient keeps changing my DNS record.** If the tunnel hostname is also listed in `/etc/ddclient.conf`, ddclient will keep overwriting the tunnel's CNAME with your IP address. Remove that hostname from the ddclient file and restart it (`sudo systemctl restart ddclient`). The wizard warns you when it spots this.
+
+**"Port 8080 on 127.0.0.1 is already in use."** Another program is using the port. Pick a different port (1024-65535) when the wizard asks. `sudo ss -ltnp | grep 8080` shows what's using it.
+
+**The wizard says my Pi has an ARMv6 CPU.** Cloudflare doesn't publish a `cloudflared` build for ARMv6 (Pi Zero, Pi 1), so Cloudflare Tunnel can't be used on that board. Use another mode, or a newer Pi.
+
+**My Let's Encrypt certificate stopped renewing.** If you set up the certificate with certbot's `--apache` option, it renews over HTTP-01 on port 80. Once you close port 80 on your router, that stops working. Either switch to a DNS-01 challenge (a certbot DNS plugin for Cloudflare, for example), or use a self-signed certificate for your LAN. The tunnel itself doesn't use that certificate: Cloudflare presents its own for your public hostname.
+
+**Wrong API token permissions.** The wizard reports the failing API call, with a note when the token is invalid or lacks a permission. Re-check the permissions above, and that the zone restriction includes your domain.
