@@ -26,11 +26,11 @@ Use this if you chose the automatic tunnel path. The API token needs the tunnel 
 Run `python3 setup.py --remote-access` (or the full setup) and choose Cloudflare Tunnel. After the tunnel questions you'll be asked:
 
 1. "Enable Cloudflare Access for wol.example.com?" Answer `y`.
-2. "Emails allowed to log in (comma separated, may be blank)".
-3. "Allow everyone with an email at this domain (e.g. example.com, may be blank)". You need to give at least one email address or one domain between these two questions.
-4. "Also create a service token for non-browser clients (scripts, apps)?" (default No).
+2. "Emails allowed to log in (comma separated, may be blank)". A short box explains what you are being asked: individual addresses that may log in with a one-time code emailed to them.
+3. "Allow everyone with an email at this domain (e.g. example.com, may be blank)". This lets everyone with an address at that domain in (handy for family or a team). You need to give at least one email address or one domain between these two questions.
+4. "Also create a service token for non-browser clients (scripts, apps)?" (default No). A service token lets a script or app pass the Access login by sending two headers; the wizard explains this first.
 
-The remaining questions (allowlist, API token) are as described on the tunnel page. Then, along with the tunnel, the wizard:
+The remaining questions (allowlist, API token) are as described on the tunnel page. The allowlist question is a multi-select with a reason next to each name; the tunnel hostname is always included. Then, along with the tunnel, the wizard:
 * reads your team domain from your account,
 * creates an Allow policy named `RWSOLS wol.example.com allow` from the emails and domain you entered,
 * if you asked for one: creates a service token named `RWSOLS wol.example.com` (valid for one year) and a Service Auth policy named `RWSOLS wol.example.com service auth`,
