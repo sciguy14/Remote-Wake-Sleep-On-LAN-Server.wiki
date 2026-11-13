@@ -100,6 +100,8 @@ Run `python3 setup.py` again. It shows the checklist with the current state of e
 
 Choose "Run one section again" and pick the section. Only that section's questions are asked. If you change the remote access mode, the script puts the HTTPS section (and Dynamic DNS, when you switch to port forwarding without it) back on the "left to do" list, because their choices depend on the mode.
 
+**Starting over.** The menu also has "Start over: reset all settings to the defaults and set everything up again" (or run `python3 setup.py --reset`). It asks first (the default is No). It puts `config.php` back to the defaults (passphrase, computers, allowed hosts and remote access settings are cleared, so nobody can log in until setup is finished again), clears the record of finished sections, and removes the Cloudflare Tunnel service and the Apache settings the script added. Your old `config.php` is saved in the setup folder as a hidden file whose name starts with `.config.php.before-reset-`. Installed software, certificates, automatic updates and dynamic DNS are kept (it offers to remove the dynamic DNS configuration as a separate question). Nothing in your Cloudflare account is deleted; use `--remove-tunnel` first if you want that.
+
 These options skip the checklist:
 
 * `python3 setup.py --remote-access` asks the mode, Tunnel, Access and allowlist questions in one go. Use it after editing the remote access settings in `config.php` by hand (so the copy in `/var/www/html` and the generated Apache configuration are updated).
