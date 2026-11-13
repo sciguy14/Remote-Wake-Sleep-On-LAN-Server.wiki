@@ -28,13 +28,14 @@ Run `python3 setup.py --remote-access` (or the full setup) and choose Cloudflare
 1. "Enable Cloudflare Access for wol.example.com?" Answer `y`.
 2. "Emails allowed to log in (comma separated, may be blank)". A short box explains what you are being asked: individual addresses that may log in with a one-time code emailed to them.
 3. "Allow everyone with an email at this domain (e.g. example.com, may be blank)". This lets everyone with an address at that domain in (handy for family or a team). You need to give at least one email address or one domain between these two questions.
-4. "Also create a service token for non-browser clients (scripts, apps)?" (default No). A service token lets a script or app pass the Access login by sending two headers; the wizard explains this first.
+4. "How long should a login last?" Choose 1 day, 1 week or 1 month (the default). After a visitor logs in with the emailed code, that browser stays logged in for this long before Cloudflare asks for a new code. Longer means fewer codes to type; shorter means a browser someone else gets hold of stops working sooner. The RWSOLS passphrase is asked for either way. Run the wizard again to change it.
+5. "Also create a service token for non-browser clients (scripts, apps)?" (default No). A service token lets a script or app pass the Access login by sending two headers; the wizard explains this first.
 
 The remaining questions (allowlist, API token) are as described on the tunnel page. The allowlist question is a multi-select with a reason next to each name; the tunnel hostname is always included. Then, along with the tunnel, the wizard:
 * reads your team domain from your account,
 * creates an Allow policy named `RWSOLS wol.example.com allow` from the emails and domain you entered,
 * if you asked for one: creates a service token named `RWSOLS wol.example.com` (valid for one year) and a Service Auth policy named `RWSOLS wol.example.com service auth`,
-* creates a self-hosted Access application named `RWSOLS (wol.example.com)` for your hostname, with a 24 hour session, and attaches the policies (an existing application for that hostname is reused),
+* creates a self-hosted Access application named `RWSOLS (wol.example.com)` for your hostname, with the login length you chose, and attaches the policies (an existing application for that hostname is reused; its login length is only changed if the wizard created it),
 * writes `$ACCESS_TEAM_DOMAIN` and `$ACCESS_AUD` into config.php, and switches on the Access checks in Apache and PHP.
 
 If you created a service token, the wizard prints its Client ID and Client Secret **once** at the end. Copy them somewhere safe (a password manager) straight away. They are not stored anywhere, and Cloudflare can't show the secret again; if you lose it, create a new token in the dashboard.
