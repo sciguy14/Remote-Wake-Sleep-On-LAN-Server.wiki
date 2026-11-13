@@ -37,7 +37,16 @@ People mix this up with dynamic DNS, so to be clear about the cases:
 2. **What address will you use from outside your home?** A domain of your own, or a free dynamic DNS name from a provider (for example `myhome.ddns.net`). A provider's name cannot be used with Cloudflare, because the name belongs to the provider; the wizard says so and sets up port forwarding. This question is skipped when a name is already known (a tunnel hostname from an earlier run, or the names in `/etc/ddclient.conf`); those are checked automatically.
 3. **How should outside connections reach this Pi?** Asked only when the domain's DNS is on Cloudflare: Cloudflare Tunnel or port forwarding, explained side by side.
 
-For a domain of your own it then asks: "Your domain, e.g. example.com (leave blank to skip)". Enter the domain you registered (`example.com`), not a full address. The wizard prints which name it is looking up and then the result: "DNS for example.com is managed by Cloudflare. Cloudflare Tunnel is available." This is where you enter a Cloudflare-managed domain that the Pi's ddclient does not know about, for example one your router updates. A domain that is not on Cloudflare is reported with its actual nameservers, and you can try another or leave it blank.
+For a domain of your own it then asks: "Your domain, e.g. example.com". Enter the domain you registered (`example.com`), not a full address. The wizard queries public DNS servers and prints what it found, for example:
+
+```
+Checking example.com ...
+Found example.com.
+Nameservers: ada.ns.cloudflare.com, bob.ns.cloudflare.com
+DNS provider: Cloudflare. Cloudflare Tunnel is available.
+```
+
+With any other DNS provider the last line reads "DNS provider: not Cloudflare. Only port forwarding is available.", and setup continues with port forwarding. A name that does not exist is reported and asked again. If dynamic DNS is already set up on the Pi with names that are not on Cloudflare, the wizard instead asks "Do you have another domain whose DNS is managed by Cloudflare?" (default No); answer Yes to enter a Cloudflare-managed domain that the Pi's ddclient does not know about, for example one your router updates.
 
 If no domain qualifies, the third question is not asked. The wizard shows "Outside access will use port forwarding" with the line "Cloudflare Tunnel is not available:" and the reason, explains port forwarding, and says what it takes to use the tunnel later. Two exceptions keep the tunnel on offer: the lookup itself failed (no internet, DNS over HTTPS blocked), or the install is already in Tunnel mode.
 
