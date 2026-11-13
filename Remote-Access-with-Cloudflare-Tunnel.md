@@ -31,15 +31,15 @@ People mix this up with dynamic DNS, so to be clear about the cases:
 | You own a domain, but its DNS is hosted somewhere else. | Not yet. Add the site in the Cloudflare dashboard, set the nameservers it shows you at your registrar, wait for Cloudflare to mark it active, then re-run `python3 setup.py --remote-access`. |
 | You have no domain. | No. Choose None (LAN only) or port forwarding with a dynamic DNS provider. |
 
-**The wizard checks this for you**, before the mode question. It looks up the nameservers of the names it already knows (a tunnel hostname from an earlier run, and the names in `/etc/ddclient.conf`). If one of them is on Cloudflare, the Tunnel option is offered and you are not asked anything. On a fresh install, where no name is known yet, it first asks what address you will use to reach RWSOLS from outside your home:
+**The wizard checks this for you.** It asks one thing at a time:
 
-* **A domain of my own** leads to the Cloudflare check below.
-* **A free dynamic DNS name from a provider** (for example `myhome.ddns.net`) cannot be used with Cloudflare, because the name belongs to the provider. The wizard says so and offers port forwarding.
-* **None** selects LAN only, with no further questions.
+1. **Where do you want to use RWSOLS?** Only at home, or also from outside your home. Home only ends the questions here.
+2. **What address will you use from outside your home?** A domain of your own, or a free dynamic DNS name from a provider (for example `myhome.ddns.net`). A provider's name cannot be used with Cloudflare, because the name belongs to the provider; the wizard says so and sets up port forwarding. This question is skipped when a name is already known (a tunnel hostname from an earlier run, or the names in `/etc/ddclient.conf`); those are checked automatically.
+3. **How should outside connections reach this Pi?** Asked only when the domain's DNS is on Cloudflare: Cloudflare Tunnel or port forwarding, explained side by side.
 
 For a domain of your own it then asks: "Your domain, e.g. example.com (leave blank to skip)". Enter the domain you registered (`example.com`), not a full address. The wizard prints which name it is looking up and then the result: "DNS for example.com is managed by Cloudflare. Cloudflare Tunnel is available." This is where you enter a Cloudflare-managed domain that the Pi's ddclient does not know about, for example one your router updates. A domain that is not on Cloudflare is reported with its actual nameservers, and you can try another or leave it blank.
 
-If no domain qualifies, the Cloudflare Tunnel option is left out of the mode list, and the wizard prints "Skipping the Cloudflare Tunnel and Cloudflare Access options." followed by the reason. Two exceptions keep the option visible: the lookup itself failed (no internet, DNS over HTTPS blocked), or the install is already in Tunnel mode.
+If no domain qualifies, the third question is not asked. The wizard shows "Outside access will use port forwarding" with the line "Cloudflare Tunnel is not available:" and the reason, explains port forwarding, and says what it takes to use the tunnel later. Two exceptions keep the tunnel on offer: the lookup itself failed (no internet, DNS over HTTPS blocked), or the install is already in Tunnel mode.
 
 The lookup is an ordinary public DNS question (NS records, sent over HTTPS to Cloudflare's public resolver at `cloudflare-dns.com`). It needs no Cloudflare login or API token, and sends nothing but the domain name.
 
@@ -134,7 +134,7 @@ Use a dedicated subdomain such as `wol.example.com` rather than the bare domain 
 ## Walkthrough: automatic path
 These are the prompts, in the order they appear:
 
-1. **Cloudflare check, then remote access mode.** The wizard first checks that your domain's DNS is on Cloudflare (see [Is my domain on Cloudflare?](#is-my-domain-on-cloudflare)) and may ask you for a domain. Then: "Choose a remote access mode." Pick Cloudflare Tunnel (`3`). (The default is `1` None for a new install, or `2` Port forwarding if an existing install is detected.) If you were previously on Cloudflare Tunnel and pick a different mode here, the wizard offers to remove the old tunnel setup first.
+1. **Where, what address, how.** Answer "At home, and also from outside my home.", then (on a fresh install) "A domain of my own" and your domain. The wizard checks that its DNS is on Cloudflare (see [Is my domain on Cloudflare?](#is-my-domain-on-cloudflare)). At "How should outside connections reach this Pi?" pick Cloudflare Tunnel (`1`, the default on a new install; an existing port forwarding install defaults to `2`). If you were previously on Cloudflare Tunnel and pick a different mode here, the wizard offers to remove the old tunnel setup first.
 2. **Public hostname.** A short explanation box comes first (see [Choosing the hostname](#choosing-the-hostname)), then "Public hostname for RWSOLS (e.g. rwsols.example.com)". It must be a full domain name in a domain on Cloudflare; the wizard looks it up and asks again if it is not.
 3. **ddclient warning.** If your hostname is also in `/etc/ddclient.conf`, you'll get a warning. See the troubleshooting section below.
 4. **Local port.** "Local port for the loopback Apache listener cloudflared connects to" (default `8080`). This is a loopback-only Apache listener that only cloudflared on this Pi can reach; your LAN site on ports 80/443 is not touched. It checks that the port is free, and asks again if not.
