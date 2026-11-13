@@ -7,11 +7,11 @@ Before you start, decide how you want to reach RWSOLS when you're away from home
 
 1. **None (LAN only).** RWSOLS is only reachable from inside your home network. This is the default for a new install. If that's all you want, skip the router and dynamic DNS sections below.
 2. **Port forwarding (the original, legacy method).** Static DHCP leases, router port forwards for 80/443, and dynamic DNS, with an optional Let's Encrypt certificate. This is what the rest of this page documents in detail, and it is the default when the script finds an existing install.
-3. **Cloudflare Tunnel.** No router changes, no open ports, and no dynamic DNS. A small service on the Pi connects out to Cloudflare. You need a domain whose DNS is managed by Cloudflare (it does not matter how its IP is kept up to date; the script checks this and only offers the option when it applies, see [[Is my domain on Cloudflare?|Remote-Access-with-Cloudflare-Tunnel#is-my-domain-on-cloudflare]]), and a Pi that isn't an ARMv6 model (Pi Zero or Pi 1). You can optionally put a Cloudflare Access login in front. Skip the router and dynamic DNS sections below and see [[Remote Access with Cloudflare Tunnel|Remote-Access-with-Cloudflare-Tunnel]] and [[Adding Cloudflare Access (optional)|Adding-Cloudflare-Access-(optional)]].
+3. **Cloudflare Tunnel.** No router changes, no open ports, and no dynamic DNS needed (you can still run dynamic DNS for other services). A small service on the Pi connects out to Cloudflare. You need a domain whose DNS is managed by Cloudflare (it does not matter how its IP is kept up to date; the script checks this and only offers the option when it applies, see [[Is my domain on Cloudflare?|Remote-Access-with-Cloudflare-Tunnel#is-my-domain-on-cloudflare]]), and a Pi that isn't an ARMv6 model (Pi Zero or Pi 1). You can optionally put a Cloudflare Access login in front. Skip the router and dynamic DNS sections below and see [[Remote Access with Cloudflare Tunnel|Remote-Access-with-Cloudflare-Tunnel]] and [[Adding Cloudflare Access (optional)|Adding-Cloudflare-Access-(optional)]].
 
 Whichever you pick, the script can also enable a hostname allowlist, which protects against DNS rebinding. See [[Security]] for what each mode exposes. All of the settings are described on the [[Configuration Reference|Configuration-Reference]] page.
 
-If you are upgrading an existing install, remote access stays as it is unless you opt in. Re-running `python3 setup.py` asks the extra mode question (the default is port forwarding, the previous behavior), an optional allowlist question (the default is off), a one-time question about automatic security updates, and possibly a domain to check against Cloudflare (leave it blank to continue as before). Two security changes apply to everyone after upgrading: login throttling (5 wrong passphrases lock an address out for 15 minutes) and stricter permissions on the served `config.php`. Both are described on the [[Security]] page.
+If you are upgrading an existing install, remote access stays as it is unless you opt in. Re-running `python3 setup.py` shows the checklist with your install recorded as done (remote access as port forwarding, the previous behavior). Nothing is asked unless you choose a section, apart from the one-time automatic security updates question. Two security changes apply to everyone after upgrading: login throttling (5 wrong passphrases lock an address out for 15 minutes) and stricter permissions on the served `config.php`. Both are described on the [[Security]] page.
 
 
 # Setting up the Remote Machine(s)
@@ -73,23 +73,38 @@ If you need to use older software for some reason, [Version 2.x](https://github.
 * Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server`
 * Run the setup script, which will perform the necessary package installation, configure permissions, and make adjustments to improve security. As with all scripts from the internet, I suggest you read it and understand it before blindly executing it!
 `python3 setup.py`
-* The script first installs the packages and copies the web files. It then checks whether Cloudflare is an option for you (it may ask for a domain; leave it blank if you have none or don't want Cloudflare) and asks the remote access mode question ("Choose a remote access mode."). If your domain's DNS is not on Cloudflare, the Cloudflare Tunnel choice is not in the list, and the script tells you it skipped it and why. The rest depends on your answer:
-  * **Port forwarding:** the script walks you through ddclient (dynamic DNS), checks that your URL resolves and that ports 80/443 reach the Pi, and sets up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80, as described below.
-  * **None or Cloudflare Tunnel:** the DDNS and port checks are skipped. Instead, the script asks for the name you use to reach the Pi on your LAN (it suggests your Pi's hostname followed by `.local`, and uses it as the self-signed certificate name), and how to serve RWSOLS on your LAN: keep the existing encryption settings, use a self-signed certificate, or use no encryption. For Cloudflare Tunnel, the tunnel (and optional Access) questions come after you have edited the config file; see the [[Cloudflare Tunnel page|Remote-Access-with-Cloudflare-Tunnel]].
-* In every mode, near the end the script asks whether to enable the hostname allowlist. It's optional; see [[Security]] before enabling it. If you enable it, you tick the names to allow from a single list that shows a reason next to each one (your Pi's `.local` name and your router's local DNS name are ticked, the LAN IP is an unticked option, and `a` adds your own). The script uses `python3-rich` for its prompts when it can install it, and falls back to plain text otherwise. With `python3-rich`, lists are driven with the arrow keys (Up/Down to move, Space to tick, Enter to accept); in plain text mode you type the numbers.
-* The script asks once whether to install security updates automatically (default yes), and then whether the Pi may restart itself at 04:00 when an update needs it (default no). See [[Security]] for what this changes and how to undo it.
-* Follow the instructions in that script until it tells you it is done. The script will automatically handle setting up encryption with an automatically-renewing signed certificate if your Pi can be reached on port 80.
-* If your Pi is not reachable on port 80, the script will give you additional options for installing a self-signed cert, or not enabling encryption.
-* At the end of the setup process, you will provide a password that will be used to authenticate you, and you'll be dropped into a text editor for the config file where you can enter the IP/MAC/Name info for the computers you wish to wake/sleep.
-  
+* The script shows a checklist of seven sections and what is done or left for each, then goes through them in order. You can stop with Ctrl+C at any time; the next run continues with what is left.
+  1. **Base install.** Packages, permissions, PHP hardening and the web files. No questions.
+  2. **Remote access.** It checks whether Cloudflare is an option for you (it may ask for a domain; leave it blank if you have none or don't want Cloudflare) and asks "Choose a remote access mode." If your domain's DNS is not on Cloudflare, the Cloudflare Tunnel choice is not in the list, and the script tells you it skipped it and why. If you choose Cloudflare Tunnel, the tunnel and optional Access questions follow here; see the [[Cloudflare Tunnel page|Remote-Access-with-Cloudflare-Tunnel]].
+  3. **Dynamic DNS (optional).** With port forwarding this is required: the script walks you through ddclient (or you tell it your router handles it) and checks that your name resolves to your public IP. With None or Cloudflare Tunnel it is optional and the default is "No dynamic DNS"; set it up only if you want a domain to keep following your home IP for something else. If ddclient is already set up on the Pi, the default is to keep it.
+  4. **HTTPS on your LAN.** With port forwarding, the script checks that ports 80/443 reach the Pi and sets up an automatically-renewing signed certificate when the Pi can be reached on port 80 (or offers a self-signed certificate, or no encryption). With None or Cloudflare Tunnel it asks for the name you use to reach the Pi on your LAN (it suggests your Pi's hostname followed by `.local`) and how to serve RWSOLS there: keep the existing settings, a self-signed certificate, no encryption, or a trusted certificate for a LAN name in a Cloudflare domain. See [[Certificates with a tunnel|Remote-Access-with-Cloudflare-Tunnel#certificates-with-a-tunnel]].
+  5. **Hostname allowlist.** Optional; see [[Security]] before enabling it. If you enable it, you tick the names to allow from a single list that shows a reason next to each one (your Pi's `.local` name and your router's local DNS name are ticked, the LAN IP is an unticked option, and `a` adds your own).
+  6. **Security updates.** Asks whether to install security updates automatically (default yes), and then whether the Pi may restart itself at 04:00 when an update needs it (default no). See [[Security]] for what this changes and how to undo it.
+  7. **Passphrase and computers.** You provide the passphrase that will authenticate you, and the script then offers to open the config file in a text editor (nano) where you enter the IP/MAC/Name info for the computers you wish to wake/sleep. This is the last section on purpose, so nothing interrupts the questions before it.
+* The script uses `python3-rich` for its prompts when it can install it, and falls back to plain text otherwise. With `python3-rich`, lists are driven with the arrow keys (Up/Down to move, Space to tick, Enter to accept); in plain text mode you type the numbers.
+
 You can now access your web site at the dynamic DNS URL that you specified (port forwarding), at your Cloudflare Tunnel hostname (tunnel), or at your Pi's LAN name (none)! Enjoy Waking and Sleeping remotely.
 
-## Changing remote access settings later
-You don't need to run the whole script again to change how RWSOLS is reached. These options only run the remote access part (mode, hostname allowlist, Cloudflare Tunnel and Access):
+## Changing things later
+Run `python3 setup.py` again. It shows the checklist with the current state of each section, for example:
 
-* `python3 setup.py --remote-access` asks the mode, allowlist, Tunnel and Access questions again. Use it to switch modes, and after editing the remote access settings in `config.php` by hand (so the copy in `/var/www/html` and the generated Apache configuration are updated).
+```
+  1. Base install               done
+  2. Remote access              Cloudflare Tunnel
+  3. Dynamic DNS (optional)     this Pi updates example.com
+  4. HTTPS on your LAN          self-signed certificate
+  5. Hostname allowlist         on (3 names)
+  6. Security updates           on
+  7. Passphrase and computers   passphrase set
+```
+
+Choose "Run one section again" and pick the section. Only that section's questions are asked. If you change the remote access mode, the script puts the HTTPS section (and Dynamic DNS, when you switch to port forwarding without it) back on the "left to do" list, because their choices depend on the mode.
+
+These options skip the checklist:
+
+* `python3 setup.py --remote-access` asks the mode, Tunnel, Access and allowlist questions in one go. Use it after editing the remote access settings in `config.php` by hand (so the copy in `/var/www/html` and the generated Apache configuration are updated).
 * `python3 setup.py --remove-tunnel` removes the Cloudflare Tunnel setup that the script created.
 * `python3 setup.py --auto-updates` asks only the automatic security updates question.
 * Add `--dry-run` to either to print what would be done without changing anything. Add `--force` to `--remote-access` to replace a conflicting DNS record for the tunnel hostname.
 
-Running `python3 setup.py` with no options does the full setup, as above.
+Running `python3 setup.py` with no options shows the checklist, as above.

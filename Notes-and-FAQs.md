@@ -18,7 +18,13 @@ Q: Can I wake my computer from a shortcut or a script when Access is on?
 A: Yes, with a Cloudflare Access service token. See "Non-browser clients and service tokens" on the [[Access page|Adding-Cloudflare-Access-(optional)]].
   
 Q: My Let's Encrypt certificate stopped renewing after I closed port 80.  
-A: certbot's `--apache` mode renews over port 80. Use a DNS-01 challenge instead, or a self-signed certificate on the LAN. See the [[tunnel page|Remote-Access-with-Cloudflare-Tunnel]].
+A: certbot's `--apache` mode renews over port 80. With a Cloudflare Tunnel you don't need that certificate: the tunnel address already has a trusted one from Cloudflare. For opening the Pi directly on your LAN, run the "HTTPS on your LAN" section of the setup script. See [[Certificates with a tunnel|Remote-Access-with-Cloudflare-Tunnel#certificates-with-a-tunnel]].
+
+Q: I use a Cloudflare Tunnel, but I still want my domain to follow my home IP for other services.  
+A: That works. Dynamic DNS is its own optional section of the setup script and runs alongside the tunnel. See [[Dynamic DNS next to a tunnel|Remote-Access-with-Cloudflare-Tunnel#dynamic-dns-next-to-a-tunnel]].
+
+Q: Can I get HTTPS without a browser warning on every name I use for the Pi?  
+A: On your tunnel address, always. On a LAN name inside a domain hosted at Cloudflare, yes, with the trusted LAN certificate option. On a `.local` name or an IP address, no: nobody can issue a trusted certificate for those.
   
 # Notes
 ## Self-Signed Certificates vs. "Let's Encrypt" Signed Certificates

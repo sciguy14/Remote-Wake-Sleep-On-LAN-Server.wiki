@@ -42,8 +42,42 @@ The lookup is an ordinary public DNS question (NS records, sent over HTTPS to Cl
 
 I did it this way on purpose. If you point the tunnel at port 80 and your install uses HTTPS (`$USE_HTTPS` or a certbot certificate), RWSOLS redirects HTTP to HTTPS, and Cloudflare would follow that redirect straight back to itself in an endless loop. The loopback listener doesn't redirect, and because it is bound to `127.0.0.1` nothing else on your network can reach it.
 
+# Certificates with a tunnel
+**The tunnel address needs nothing from you.** `https://wol.example.com` gets a certificate that every browser trusts. Cloudflare provides and renews it, and it works the same inside and outside your home. If you never want to see a browser warning, use that one address everywhere.
+
+**The port 80 Let's Encrypt certificate is no longer needed.** The certificate the port forwarding setup gets (certbot's `--apache` method) renews through port 80. With a tunnel there is no port 80 forward, so it stops renewing. The tunnel does not use it.
+
+**Opening the Pi directly on your LAN** (by its `.local` name, another LAN name or its IP) still goes to Apache on the Pi, and still works when your internet connection is down. The "HTTPS on your LAN" section of the setup script decides how that is served:
+
+| Choice | Browser warning? | Notes |
+| --- | --- | --- |
+| Plain HTTP | No | Not encrypted. Only your own network can see it. |
+| Self-signed certificate | Yes | Encrypted, but no authority vouches for the certificate. |
+| Trusted certificate for a LAN name (DNS challenge) | No, for that name | For a name inside a domain hosted at Cloudflare, for example `rwsols.home.example.com`. |
+
+A `.local` name or a bare IP address can never get a certificate that browsers trust, from anyone. So "no warning on every name" is only possible for names inside a domain you own.
+
+## The trusted LAN certificate (DNS challenge)
+Let's Encrypt proves you own the name by having certbot add a DNS record through the Cloudflare API. No router port has to be open. What you need:
+
+* A name inside a domain whose DNS is hosted at Cloudflare.
+* That name must lead to this Pi on your home network. Either your router's local DNS already gives the Pi such a name (the script suggests the ones it finds), or you add a DNS record for it at Cloudflare holding the Pi's LAN address, set to "DNS only".
+* A Cloudflare API token with `Zone > DNS > Edit` and `Zone > Zone > Read` for that zone. The script prints a link that opens Cloudflare's Create Token page with these filled in. If ddclient on the Pi already has a Cloudflare token for dynamic DNS, the script offers to use that one, since it has exactly these permissions.
+
+Unlike the token for the tunnel setup, this token is kept: renewals happen unattended every couple of months, so it is stored in `/etc/letsencrypt/rwsols-cloudflare.ini`, readable only by root. Choosing self-signed or plain HTTP later removes the certificate and that file.
+
+If you turn on the hostname allowlist, tick the certificate name there too (the allowlist section offers it).
+
+# Dynamic DNS next to a tunnel
+RWSOLS itself needs no dynamic DNS in tunnel mode. You may still want a domain name to follow your home IP for other things, such as a VPN or another service on your network. That works alongside the tunnel:
+
+* The tunnel uses its own DNS record (`wol.example.com`, a proxied CNAME).
+* Dynamic DNS keeps updating a different record (`example.com`, for example) with your home IP.
+
+In the setup script this is the "Dynamic DNS (optional)" section. If ddclient is already running on the Pi, the default is to keep it. Otherwise the default is no dynamic DNS, and you can choose to set it up on the Pi or say that your router handles it. Do not put the tunnel hostname itself in the dynamic DNS list; the wizard warns you if you do.
+
 # Running the wizard
-You can pick Cloudflare Tunnel as part of the full setup (`python3 setup.py`; the remote access question comes right after the web files are copied), or run just the remote access part at any time:
+You pick Cloudflare Tunnel in the Remote access section of `python3 setup.py` (the second section, right after the base install; run that section again at any time to switch). You can also run the remote access questions on their own:
 
 `python3 setup.py --remote-access`
 
@@ -177,6 +211,6 @@ Common causes are no outbound internet from the Pi, or a tunnel token that doesn
 
 **The wizard says my Pi has an ARMv6 CPU.** Cloudflare doesn't publish a `cloudflared` build for ARMv6 (Pi Zero, Pi 1), so Cloudflare Tunnel can't be used on that board. Use another mode, or a newer Pi.
 
-**My Let's Encrypt certificate stopped renewing.** If you set up the certificate with certbot's `--apache` option, it renews over HTTP-01 on port 80. Once you close port 80 on your router, that stops working. Either switch to a DNS-01 challenge (a certbot DNS plugin for Cloudflare, for example), or use a self-signed certificate for your LAN. The tunnel itself doesn't use that certificate: Cloudflare presents its own for your public hostname.
+**My Let's Encrypt certificate stopped renewing.** If you set up the certificate with certbot's `--apache` option, it renews over HTTP-01 on port 80. Once you close port 80 on your router, that stops working. Run the "HTTPS on your LAN" section of `python3 setup.py` and choose the trusted certificate for a LAN name (a DNS challenge), a self-signed certificate, or plain HTTP; see [Certificates with a tunnel](#certificates-with-a-tunnel). The tunnel itself doesn't use that certificate: Cloudflare presents its own for your public hostname.
 
 **Wrong API token permissions.** The wizard reports the failing API call, with a note when the token is invalid or lacks a permission. Re-check the permissions above, and that the zone restriction includes your domain.
