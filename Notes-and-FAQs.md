@@ -35,6 +35,8 @@ First, in your Cloudflare account, go to "My Profile > API Tokens". In the "API 
 <img width="901" alt="image" src="https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/assets/709615/bbf2c86d-9af4-4063-aacb-1143869815c5">
 You can also restrict the zone to only the domain that you will be updating.
 
+**Planning to use a [[Cloudflare Tunnel|Remote-Access-with-Cloudflare-Tunnel]] too?** The tunnel step of the setup script can reuse this token if you also give it `Account > Cloudflare Tunnel > Edit` (and the Access permissions listed on that page, if you want Cloudflare Access). This is optional: if you skip it, the tunnel step tells you what is missing and lets you add the permission then, or paste a separate token. Keep in mind this token stays on the Pi, so a separate one-time token is the tighter choice.
+
 Note the token that is provided to you. On your Pi, ensure you are on the latest release using the newest ddclient. Then, the `/etc/ddclient.conf` file should look something like below (note that the setup script will automatically generate the following configuration for you if you select cloudflare as your DDNS provider):
 
 ```
