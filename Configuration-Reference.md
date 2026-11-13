@@ -20,6 +20,8 @@ Settings are PHP assignments, so strings need quotes, and each line ends in a se
 | `$COMPUTER_SLEEP_CMD` | string | `"suspend"` | The command sent to Sleep on LAN: `suspend`, `hibernate`, `logoff`, `poweroff`, `forcepoweroff`, `lock` or `reboot`. |
 | `$BOOTSTRAP_LOCATION_PREFIX` | string | `""` | Where the `bootstrap` folder is, relative to the index and config files. `""` means the same folder. Use `"../"` if it is one directory up, and so on. Only needed if RWSOLS is part of a bigger web project. |
 
+The setup script fills in the settings in this table for you (section "Passphrase and computers"): it asks for each computer's name, MAC address and IP address, and keeps the three lists in step. Editing them by hand works too.
+
 The three `$COMPUTER_*` arrays must have the same number of entries, and the first entry is computer `0` (the `?computer=0` in the URL).
 
 There's one more setting that isn't in the sample file: if you add `$DEBUG = true;`, `index.php` prints the submitted form data (which includes the passphrase you typed) and whether it was accepted at the top of the page. Don't leave it on.

@@ -31,7 +31,7 @@ People mix this up with dynamic DNS, so to be clear about the cases:
 | You own a domain, but its DNS is hosted somewhere else. | Not yet. Add the site in the Cloudflare dashboard, set the nameservers it shows you at your registrar, wait for Cloudflare to mark it active, then re-run `python3 setup.py --remote-access`. |
 | You have no domain. | No. Choose None (LAN only) or port forwarding with a dynamic DNS provider. |
 
-**The wizard checks this for you**, before the mode question. It looks up the nameservers of the names it already knows (a tunnel hostname from an earlier run, and the names in `/etc/ddclient.conf`). If one of them is on Cloudflare, the Tunnel option is offered and you are not asked anything. If none is, it asks: "Domain to use with Cloudflare, e.g. example.com (leave blank if you have none)". This is where you enter a Cloudflare-managed domain that the Pi's ddclient does not know about, for example one your router updates. A domain that is not on Cloudflare is reported with its actual nameservers, and you can try another or leave it blank.
+**The wizard checks this for you**, before the mode question. It looks up the nameservers of the names it already knows (a tunnel hostname from an earlier run, and the names in `/etc/ddclient.conf`). If one of them is on Cloudflare, the Tunnel option is offered and you are not asked anything. If none is, it asks: "Your domain, e.g. example.com (leave blank if you have none on Cloudflare)". On a fresh install with no dynamic DNS this question is always asked. Enter the domain you registered (`example.com`), not a full address. The wizard prints which name it is looking up and then the result: "DNS for example.com is managed by Cloudflare. Cloudflare Tunnel is available." This is where you enter a Cloudflare-managed domain that the Pi's ddclient does not know about, for example one your router updates. A domain that is not on Cloudflare is reported with its actual nameservers, and you can try another or leave it blank.
 
 If no domain qualifies, the Cloudflare Tunnel option is left out of the mode list, and the wizard prints "Skipping the Cloudflare Tunnel and Cloudflare Access options." followed by the reason. Two exceptions keep the option visible: the lookup itself failed (no internet, DNS over HTTPS blocked), or the install is already in Tunnel mode.
 
@@ -113,6 +113,11 @@ You can either set the token in an environment variable before running the wizar
 The token is kept in memory only. It is never written to config.php, the state file, or anywhere else on disk. You can delete the token in the Cloudflare dashboard when you're done.
 
 ## Choosing the hostname
+Two names are involved, and they do different jobs:
+
+* **Your domain** (`example.com`) is the name you registered. Its DNS must be managed by Cloudflare. RWSOLS does not take it over.
+* **The tunnel hostname** (`wol.example.com`) is the one address you type to reach RWSOLS from outside your home. It is the only name handed to the tunnel. After you enter it, the wizard confirms that its DNS is on Cloudflare.
+
 Use a dedicated subdomain such as `wol.example.com` rather than the bare domain (`example.com`).
 
 * The tunnel takes over the DNS record of the name you give it (a proxied CNAME to Cloudflare). On its own name, RWSOLS leaves your bare domain free for dynamic DNS or a website, and you can add other tunnelled services later, each on its own name (for example `nas.example.com`).
