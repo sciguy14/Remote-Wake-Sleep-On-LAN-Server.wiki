@@ -58,7 +58,13 @@ If you want to see what it will do first, add `--dry-run`: it asks all the quest
 
 The offer only appears when every entry in `/etc/ddclient.conf` uses `protocol=cloudflare` with `login=token`. A Global API Key (login set to your email address) is never used. Setting `CLOUDFLARE_API_TOKEN` skips the offer.
 
-For the automatic path the wizard needs an API token so it can create the tunnel and DNS record for you. Create one at https://dash.cloudflare.com/profile/api-tokens ("Create Token" > "Create Custom Token") with at least these permissions:
+For the automatic path the wizard needs an API token so it can create the tunnel and DNS record for you.
+
+**The quick way:** when the wizard reaches this step it prints a link. Opening it takes you to Cloudflare's Create Token page with a suggested name (`RWSOLS setup (wol.example.com)`) and the permissions already filled in. Compare the page with the list the wizard shows, add anything that is missing, then choose "Continue to summary" and "Create Token", and paste the token into the wizard. The link only fills in the form; you still create the token yourself, and the link selects all your zones and accounts unless you narrow it on that page.
+
+The wizard checks the pasted token before it changes anything. If a permission is missing it says which one, and you can fix the token in the dashboard and choose "Check it again", paste a different token, or continue anyway.
+
+**By hand:** create one at https://dash.cloudflare.com/profile/api-tokens ("Create Token" > "Create Custom Token") with at least these permissions:
 
 * Account > Cloudflare Tunnel > Edit
 * Zone > DNS > Edit (restrict it to the zone that contains your hostname)
