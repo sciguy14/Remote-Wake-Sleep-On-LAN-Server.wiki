@@ -68,7 +68,7 @@ I did it this way on purpose. If you point the tunnel at port 80 and your instal
 | --- | --- | --- |
 | Plain HTTP | No | Not encrypted. Only your own network can see it. |
 | Self-signed certificate | Yes | Encrypted, but no authority vouches for the certificate. |
-| Trusted certificate for a LAN name (DNS challenge) | No, for that name | For a name inside a domain hosted at Cloudflare, for example `rwsols.home.example.com`. Can be a wildcard (`*.home.example.com`) for every name next to it. |
+| Trusted certificate for a LAN name (DNS challenge) | No, for that name | For a name inside a domain hosted at Cloudflare, for example `rwsols.home.example.com`. |
 
 A `.local` name or a bare IP address can never get a certificate that browsers trust, from anyone. So "no warning on every name" is only possible for names inside a domain you own.
 
@@ -82,23 +82,6 @@ Let's Encrypt proves you own the name by having certbot add a DNS record through
 Unlike the token for the tunnel setup, this token is kept: renewals happen unattended every couple of months, so it is stored in `/etc/letsencrypt/rwsols-cloudflare.ini`, readable only by root. Choosing self-signed or plain HTTP later removes the certificate and that file.
 
 If you turn on the hostname allowlist, tick the certificate name there too (the allowlist section offers it).
-
-### One name, or a wildcard for your whole home network
-After you enter the LAN name, the script asks "What should the certificate cover?":
-
-1. **Only that name** (the default), for example `rwsols.home.example.com`. This is all RWSOLS needs.
-2. **Every name directly under its parent**, a wildcard certificate for `*.home.example.com`. One certificate is then valid for `nas.home.example.com`, `printer.home.example.com` and so on, as well as for the Pi.
-
-What to know before choosing the wildcard:
-
-* It covers one level only. `home.example.com` itself is not covered, and neither is `a.b.home.example.com`.
-* The certificate and its private key stay on the Pi, in `/etc/letsencrypt/live/rwsols-lan/` (`fullchain.pem` and `privkey.pem`, readable only by root). The script sets up Apache on the Pi to use them and nothing else.
-* To use it on another device you have two options, and both are yours to set up: copy the two files to that device, and copy them again after every renewal (Let's Encrypt certificates last 90 days; certbot renews about every 60), or run a reverse proxy on the Pi in front of that device.
-* Each of those names still needs a DNS record that leads to the right device on your LAN (your router's local DNS, or "DNS only" records at Cloudflare holding LAN addresses).
-* Whoever holds the private key can pose as any name under `home.example.com` on your network. Copy it only to devices you trust.
-* The API token needed is the same as for a single name.
-
-Run the "HTTPS on your LAN" section again to switch between one name and the wildcard.
 
 # Dynamic DNS next to a tunnel
 RWSOLS itself needs no dynamic DNS in tunnel mode. You may still want a domain name to follow your home IP for other things, such as a VPN or another service on your network. That works alongside the tunnel:
