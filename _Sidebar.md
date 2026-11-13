@@ -4,7 +4,8 @@
 * [[How it Works|How-it-Works]]
 
 **Installation**
-* [[Installation (v3)|Installation-(v3)]]
+* [[Installation (v4)|Installation-(v4)]]
+* [[Installation (v3, Previous)|Installation-(v3)]]
 * [[Installation (v2, Deprecated)|Installation-(v2---Deprecated)]]
 
 **Remote access**

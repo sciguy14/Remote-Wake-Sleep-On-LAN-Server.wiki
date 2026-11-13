@@ -1,4 +1,4 @@
-_This page describes the Cloudflare Tunnel remote access mode of RWSOLS V3. For the original router-based method, see the port forwarding sections of the [[Installation (v3)|Installation-(v3)]] page._
+_This page describes the Cloudflare Tunnel remote access mode of RWSOLS V4. For the original router-based method, see the port forwarding sections of the [[Installation (v4)|Installation-(v4)]] page._
 
 # Why use a tunnel?
 The original way to reach RWSOLS from outside your house is to forward ports 80 and 443 on your router to the Pi, and keep a dynamic DNS record pointed at your home IP. That works, but it means your Pi's web server is on the open internet, your home IP is published in DNS, and some ISPs block port 80 (which also breaks automatic certificate renewal).
@@ -15,7 +15,7 @@ Stick with port forwarding (or just LAN-only) if you don't have, or don't want t
 # Prerequisites
 * A domain whose DNS is managed by Cloudflare (a free Cloudflare account is fine). The hostname you pick, like `rwsols.example.com`, must be in that domain. See [Is my domain on Cloudflare?](#is-my-domain-on-cloudflare) below.
 * A Raspberry Pi with a supported CPU. `cloudflared` is installed from Cloudflare's apt repository, which supports 64-bit ARM (`arm64`), 32-bit ARM (`armhf`, ARMv7) and `amd64`. **ARMv6 boards (Pi Zero and original Pi 1) are not supported**; the wizard checks and stops with a message if it finds one.
-* RWSOLS V3 already cloned on the Pi (see the [[Installation (v3)|Installation-(v3)]] page). If you've already completed the full setup once, you can add the tunnel later by running `python3 setup.py --remote-access`.
+* RWSOLS V4 already cloned on the Pi (see the [[Installation (v4)|Installation-(v4)]] page). If you've already completed the full setup once, you can add the tunnel later by running `python3 setup.py --remote-access`.
 * For the automatic path: a Cloudflare API token (described below). For the manual path: a tunnel you created in the Cloudflare dashboard.
 
 # Is my domain on Cloudflare?
