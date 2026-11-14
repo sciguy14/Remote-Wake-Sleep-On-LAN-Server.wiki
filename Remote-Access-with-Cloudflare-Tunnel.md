@@ -197,6 +197,13 @@ You may wonder why I don't just use `cloudflared service install <token>`, which
 
 DDNS is left alone. If you have `ddclient` running for other hostnames, it keeps running.
 
+# Moving from port forwarding to Cloudflare Tunnel
+1. Put your domain's DNS on Cloudflare if it is not already there: add the site in the Cloudflare dashboard and set the nameservers it shows you at your registrar. The setup script checks this and does not offer the tunnel until it is done.
+2. Pull the latest code and run `python3 setup.py`. Choose "Run one section again", then "Remote access", and pick Cloudflare Tunnel. Use a hostname that is not already in use, or be ready to let the script show you the conflicting DNS record (`--force` with `--remote-access` replaces it).
+3. If the new hostname is also in your `ddclient` host list (`/etc/ddclient.conf`), remove it there. The tunnel owns that DNS record, and ddclient would keep overwriting it with your IP. The script warns you if it finds an overlap. Dynamic DNS itself is not touched.
+4. Check that the new hostname works, then remove the port forwards for 80 and 443 from your router.
+5. A Let's Encrypt certificate that certbot set up with `--apache` renews over port 80, which stops working once that port is closed. The script puts the "HTTPS on your LAN" section back on the list after the switch: choose the trusted LAN certificate (DNS challenge) or a self-signed one there. The tunnel itself does not need your certificate.
+
 # Switching back and removing the tunnel
 To switch modes, run `python3 setup.py --remote-access` again and pick a different mode. If a tunnel setup exists, the wizard asks "Remove the tunnel setup now ...?" To remove it without changing anything else, run:
 

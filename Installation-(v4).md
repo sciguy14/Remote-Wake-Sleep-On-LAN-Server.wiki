@@ -73,6 +73,9 @@ The previous version, 3.x, is documented on the [[Installation (v3)|Installation
 * Clone this Repository to your home directory and then enter it: `git clone https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server.git && cd Remote-Wake-Sleep-On-LAN-Server`
 * Run the setup script, which will perform the necessary package installation, configure permissions, and make adjustments to improve security. As with all scripts from the internet, I suggest you read it and understand it before blindly executing it!
 `python3 setup.py`
+
+[[images/setup_wizard.gif]]
+
 * The script shows a checklist of seven sections and what is done or left for each, then goes through them in order. You can stop with Ctrl+C at any time; the next run continues with what is left.
   1. **Base install.** Packages, permissions, PHP hardening and the web files. No questions.
   2. **Remote access.** The questions come one decision at a time. First: only at home, or also from outside your home? Home only ends the section there. Second, for outside access: what address you will use, a domain of your own or a free dynamic DNS name from a provider. Third, only for a domain of your own: the script looks up who hosts its DNS and shows the result. If that is Cloudflare, it explains Cloudflare Tunnel and port forwarding side by side and asks which you want. In every other case (a free dynamic DNS name, or a domain whose DNS is elsewhere) only port forwarding is possible, so the script explains it instead of asking, and says what it takes to use Cloudflare Tunnel later. A failed lookup never hides the tunnel. If you choose Cloudflare Tunnel, the tunnel and optional Access questions follow here; see the [[Cloudflare Tunnel page|Remote-Access-with-Cloudflare-Tunnel]].
@@ -104,6 +107,7 @@ Choose "Run one section again" and pick the section. Only that section's questio
 
 These options skip the checklist:
 
+* `python3 setup.py --reset` starts over (the same as "Start over" in the menu, described above).
 * `python3 setup.py --remote-access` asks the mode, Tunnel, Access and allowlist questions in one go. Use it after editing the remote access settings in `config.php` by hand (so the copy in `/var/www/html` and the generated Apache configuration are updated).
 * `python3 setup.py --remove-tunnel` removes the Cloudflare Tunnel setup that the script created.
 * `python3 setup.py --auto-updates` asks only the automatic security updates question.
