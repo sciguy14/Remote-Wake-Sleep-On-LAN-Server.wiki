@@ -15,11 +15,11 @@ If you are upgrading an existing install, remote access stays as it is unless yo
 
 
 # Setting up the Remote Machine(s)
-You'll need to get your remote machine(s) set up to support WOL Magic packets. If you're using a Windows remote machine, and you want to be able to put it to sleep Remotely, too, you need to set that up.
+You'll need to get your remote machine(s) set up to support WOL Magic packets. If you want to be able to put a Windows or Linux remote machine to sleep remotely, too, you need to set that up.
 
 * Ensure that the remote computer(s) supports Wake-On-Lan (WOL) functionality. You may need to boot into the BIOS and permit the computer to be woken up via the network interface. This will look different on nearly every BIOS. You also need to configure the network interface from within the OS to not go into power save mode, and to support Wake events from magic packets. HowToGeek has a [good tutorial](https://www.howtogeek.com/70374/how-to-geek-explains-what-is-wake-on-lan-and-how-do-i-enable-it/) showing how to enable WOL functionality.
 * If the remote computer is Windows 8/10/11, you might need to change some settings to make it reply to ping requests (or else you won't know when it has woken up, and the webapp won't be able to ascertain its state). Follow [these instructions](https://www.howtogeek.com/howto/windows-vista/allow-pings-icmp-echo-request-through-your-windows-vista-firewall/) to make it reply.
-* If you want to be able to put your computer to sleep remotely, in addition to being able to wake it up, you need to install and run the Sleep-on-LAN application server. Download the Sleep on LAN software ([v1.1 download link](https://www.jeremyblum.com/wp-content/uploads/2013/07/SleepOnLan.zip)) and run it on your windows computer.  Set it to launch at boot so that it will always be ready to go.
+* If you want to be able to put your computer to sleep remotely, in addition to being able to wake it up, you need to install and run the Sleep-on-LAN application server. On Windows, download the Sleep on LAN software ([v1.1 download link](https://www.jeremyblum.com/wp-content/uploads/2013/07/SleepOnLan.zip)) and run it on your windows computer.  Set it to launch at boot so that it will always be ready to go. On Linux, follow [[Sleeping a Linux Computer|Sleeping-a-Linux-Computer]] instead; both kinds of computer can be on the same list.
 * If the Remote computer is Windows 10/11, its Sleep settings may prevent it from supporting Wake-On-LAN. You can fix this by disabling "Fast Boot". You can find instructions how to disable Fast Boot, [here](http://www.tenforums.com/tutorials/4189-fast-startup-turn-off-windows-10-a.html).
 
 # Setting up the Network and Router

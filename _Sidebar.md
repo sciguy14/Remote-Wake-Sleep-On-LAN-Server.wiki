@@ -7,6 +7,7 @@
 * [[Installation (v4)|Installation-(v4)]]
 * [[Installation (v3, Previous)|Installation-(v3)]]
 * [[Installation (v2, Deprecated)|Installation-(v2---Deprecated)]]
+* [[Sleeping a Linux Computer|Sleeping-a-Linux-Computer]]
 
 **Remote access**
 * [[Cloudflare Tunnel|Remote-Access-with-Cloudflare-Tunnel]]

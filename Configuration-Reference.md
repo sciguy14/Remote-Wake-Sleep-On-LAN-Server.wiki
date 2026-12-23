@@ -16,8 +16,8 @@ Settings are PHP assignments, so strings need quotes, and each line ends in a se
 | `$COMPUTER_NAME` | array of strings | `array("computer1","computer2")` | The names that appear in the drop down. |
 | `$COMPUTER_MAC` | array of strings | `array("00:00:00:00:00:00","00:00:00:00:00:00")` | The MAC address of each computer's network interface, in the same order as `$COMPUTER_NAME`. |
 | `$COMPUTER_LOCAL_IP` | array of strings | `array("192.168.0.1","192.168.0.2")` | The local IP address of each computer, in the same order. Reserve these in your router so they don't change. |
-| `$COMPUTER_SLEEP_CMD_PORT` | int | `7760` | The port the Windows [Sleep on LAN](https://www.jeremyblum.com/wp-content/uploads/2013/07/SleepOnLan.zip) utility listens on. |
-| `$COMPUTER_SLEEP_CMD` | string | `"suspend"` | The command sent to Sleep on LAN: `suspend`, `hibernate`, `logoff`, `poweroff`, `forcepoweroff`, `lock` or `reboot`. |
+| `$COMPUTER_SLEEP_CMD_PORT` | int | `7760` | The port the sleep listener on your computers uses, shared by all of them. Windows: the [Sleep on LAN](https://www.jeremyblum.com/wp-content/uploads/2013/07/SleepOnLan.zip) utility. Linux: see [Sleeping a Linux Computer](https://github.com/sciguy14/Remote-Wake-Sleep-On-LAN-Server/wiki/Sleeping-a-Linux-Computer). |
+| `$COMPUTER_SLEEP_CMD` | string | `"suspend"` | The command sent to the sleep listener, shared by all of your computers. On Windows: `suspend`, `hibernate`, `logoff`, `poweroff`, `forcepoweroff`, `lock` or `reboot`. On Linux, only the commands you configured there. |
 | `$BOOTSTRAP_LOCATION_PREFIX` | string | `""` | Where the `bootstrap` folder is, relative to the index and config files. `""` means the same folder. Use `"../"` if it is one directory up, and so on. Only needed if RWSOLS is part of a bigger web project. |
 
 The setup script fills in the settings in this table for you (section "Passphrase and computers"): it asks for each computer's name, MAC address and IP address, and keeps the three lists in step. Editing them by hand works too.
